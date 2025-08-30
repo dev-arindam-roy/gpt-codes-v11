@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💻 Hacking Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: #000;
+      color: #00ffe7;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .scanlines {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, rgba(0,255,234,0.03) 2px, transparent 4px);
+      pointer-events: none;
+      z-index: 2;
+      animation: scan 5s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100px; }
+    }
+
+    .login-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      background: rgba(0,0,0,0.85);
+      padding: 40px;
+      border: 2px solid #00ffe7;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #00ffe7;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .login-container h1 {
+      font-size: 24px;
+      margin-bottom: 30px;
+      color: #00ffe7;
+      text-shadow: 0 0 5px #00ffe7;
+      animation: glitch 2s infinite;
+    }
+
+    @keyframes glitch {
+      0% { text-shadow: 1px 0 red, -1px -1px blue; }
+      50% { text-shadow: -1px 1px red, 1px -1px blue; }
+      100% { text-shadow: 1px 0 red, -1px -1px blue; }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #00ffe7;
+      background: #01141d;
+      color: #00ffe7;
+      border-radius: 6px;
+      box-shadow: 0 0 10px #00ffe740;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 20px #00ffe7;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: transparent;
+      border: 2px solid #00ffe7;
+      color: #00ffe7;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00ffe7;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+    }
+
+    button:hover {
+      background: #00ffe7;
+      color: #000;
+      box-shadow: 0 0 25px #00ffe7;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px #00ffe7; }
+      50% { box-shadow: 0 0 20px #00ffe7; }
+      100% { box-shadow: 0 0 10px #00ffe7; }
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #0f0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .status.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="login-container">
+    <h1>🔐 SYSTEM ACCESS</h1>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">👤 Username</label>
+        <input type="text" id="username" required />
+      </div>
+      <div class="form-group">
+        <label for="password">🔒 Password</label>
+        <input type="password" id="password" required />
+      </div>
+      <button type="submit">LOGIN</button>
+      <div class="status" id="statusMsg"></div>
+    </form>
+  </div>
+
+  <!-- 🔊 Typing Sound -->
+  <audio id="typeSound" src="https://assets.mixkit.co/sfx/download/mixkit-typewriter-key-1124.wav"></audio>
+
+  <script>
+    // MATRIX ANIMATION
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    let chars = "01";
+    chars = chars.split("");
+    let fontSize = 14;
+    let columns = canvas.width / fontSize;
+    let drops = [];
+    for(let x = 0; x < columns; x++)
+      drops[x] = 1;
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f0";
+      ctx.font = fontSize + "px monospace";
+      for(let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+        if(drops[i]*fontSize > canvas.height && Math.random() > 0.975)
+          drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
+    // FAKE LOGIN + SOUND
+    const form = document.getElementById('loginForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const typeSound = document.getElementById('typeSound');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // Play typing sound
+      typeSound.currentTime = 0;
+      typeSound.play();
+
+      // Show processing...
+      statusMsg.textContent = "🔄 Processing...";
+      statusMsg.classList.add('visible');
+
+      setTimeout(() => {
+        typeSound.pause();
+        typeSound.currentTime = 0;
+        statusMsg.textContent = "✅ Access Granted. Welcome Agent.";
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

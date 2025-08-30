@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Laravel 12 Directory Structure (Interactive)</title>
+<style>
+  :root{
+    --bg:#f7f7f9;
+    --ink:#222;
+    --muted:#6b7280;
+    --line:#cfd2d9;
+    --accent:#1f4e79;
+    --hover:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px;
+    background:var(--bg);
+    color:var(--ink);
+    font:14px/1.5 Consolas, Menlo, Monaco, "Courier New", monospace;
+  }
+  h1{
+    margin:0 0 8px; font:600 20px/1.2 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+  }
+  .sub{
+    margin:0 0 16px; color:var(--muted); font:13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  }
+
+  .toolbar{
+    display:flex; gap:8px; margin:0 0 14px;
+  }
+  .toolbar button{
+    border:1px solid var(--line);
+    background:#fff; padding:8px 10px; border-radius:8px;
+    font:600 13px/1 system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    cursor:pointer;
+  }
+  .toolbar button:hover{ background:var(--hover) }
+
+  .tree{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px;
+  }
+  .tree ul{
+    list-style:none; margin:0; padding-left:18px; border-left:1px dashed var(--line);
+  }
+  .tree > ul{ border-left:none; padding-left:0 }
+  .node{
+    position:relative; margin:4px 0;
+  }
+
+  .label{
+    display:flex; align-items:flex-start; gap:8px;
+    padding:6px 6px; border-radius:8px; cursor:pointer;
+    user-select:none;
+  }
+  .label:hover{ background:var(--hover) }
+  .twisty{
+    display:inline-block; width:14px; text-align:center; margin-top:1px;
+    font-weight:700; color:var(--muted);
+  }
+  .icon{
+    width:20px; text-align:center;
+  }
+  .name{
+    font-weight:700; color:var(--accent);
+  }
+  .file .name{ font-weight:500; color:#374151 }
+  .desc{
+    color:var(--muted); margin-left:6px; white-space:normal;
+  }
+
+  /* Collapsible animation container */
+  .children{
+    overflow:hidden; height:auto;
+    transition:height .22s ease;
+  }
+
+  /* Accessibility helpers (focus) */
+  .label:focus{ outline:2px solid #9dc3ea; outline-offset:2px }
+</style>
+</head>
+<body>
+
+<h1>Laravel 12 Directory Structure</h1>
+<p class="sub">Click a folder to expand/collapse. Use the buttons to expand or collapse all.</p>
+
+<div class="toolbar">
+  <button id="expandAll" type="button">Expand All</button>
+  <button id="collapseAll" type="button">Collapse All</button>
+</div>
+
+<div class="tree" id="tree">
+  <ul>
+
+    <!-- app -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">app/</span>
+        <span class="desc">Core application code.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Console/</span>
+              <span class="desc">Custom Artisan commands.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Exceptions/</span>
+              <span class="desc">Exception handling classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Http/</span>
+              <span class="desc">Controllers, middleware, form requests.</span>
+            </div>
+            <div class="children">
+              <ul>
+                <li class="node dir" aria-expanded="false">
+                  <div class="label" tabindex="0">
+                    <span class="twisty">▶</span><span class="icon">📁</span>
+                    <span class="name">Controllers/</span>
+                    <span class="desc">Controller classes for handling requests.</span>
+                  </div>
+                  <div class="children"><ul></ul></div>
+                </li>
+                <li class="node dir" aria-expanded="false">
+                  <div class="label" tabindex="0">
+                    <span class="twisty">▶</span><span class="icon">📁</span>
+                    <span class="name">Middleware/</span>
+                    <span class="desc">HTTP request filters.</span>
+                  </div>
+                  <div class="children"><ul></ul></div>
+                </li>
+                <li class="node dir" aria-expanded="false">
+                  <div class="label" tabindex="0">
+                    <span class="twisty">▶</span><span class="icon">📁</span>
+                    <span class="name">Requests/</span>
+                    <span class="desc">Form request validation logic.</span>
+                  </div>
+                  <div class="children"><ul></ul></div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Models/</span>
+              <span class="desc">Eloquent ORM models.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Providers/</span>
+              <span class="desc">Service provider classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Broadcasting/</span>
+              <span class="desc">Broadcast channel definitions.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Events/</span>
+              <span class="desc">Event classes for the app.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Jobs/</span>
+              <span class="desc">Queueable job classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Listeners/</span>
+              <span class="desc">Event listener classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Mail/</span>
+              <span class="desc">Email (Mailable) classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Notifications/</span>
+              <span class="desc">Notification classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Policies/</span>
+              <span class="desc">Authorization policies.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Rules/</span>
+              <span class="desc">Custom validation rules.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- bootstrap -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">bootstrap/</span>
+        <span class="desc">Framework bootstrap and caching.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">cache/</span>
+              <span class="desc">Optimized cache files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node file">
+            <div class="label" tabindex="0">
+              <span class="twisty"></span><span class="icon">📄</span>
+              <span class="name">app.php</span>
+              <span class="desc">Main Laravel bootstrap file.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- config -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">config/</span>
+        <span class="desc">Configuration files for the app.</span>
+      </div>
+      <div class="children"><ul></ul></div>
+    </li>
+
+    <!-- database -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">database/</span>
+        <span class="desc">Migrations, factories, seeders.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">factories/</span>
+              <span class="desc">Model factory definitions.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">migrations/</span>
+              <span class="desc">Schema migration files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">seeders/</span>
+              <span class="desc">Database seeding classes.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- public -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">public/</span>
+        <span class="desc">Web entry (index.php) & public assets.</span>
+      </div>
+      <div class="children"><ul></ul></div>
+    </li>
+
+    <!-- resources -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">resources/</span>
+        <span class="desc">Views, CSS, JS, and language files.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">views/</span>
+              <span class="desc">Blade template files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">css/</span>
+              <span class="desc">Uncompiled CSS files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">js/</span>
+              <span class="desc">Uncompiled JavaScript files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">lang/</span>
+              <span class="desc">Localization files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- routes -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">routes/</span>
+        <span class="desc">Application route definitions.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node file">
+            <div class="label" tabindex="0">
+              <span class="twisty"></span><span class="icon">📄</span>
+              <span class="name">web.php</span>
+              <span class="desc">Web routes (session + CSRF).</span>
+            </div>
+          </li>
+          <li class="node file">
+            <div class="label" tabindex="0">
+              <span class="twisty"></span><span class="icon">📄</span>
+              <span class="name">api.php</span>
+              <span class="desc">API routes (stateless).</span>
+            </div>
+          </li>
+          <li class="node file">
+            <div class="label" tabindex="0">
+              <span class="twisty"></span><span class="icon">📄</span>
+              <span class="name">console.php</span>
+              <span class="desc">Console command routes.</span>
+            </div>
+          </li>
+          <li class="node file">
+            <div class="label" tabindex="0">
+              <span class="twisty"></span><span class="icon">📄</span>
+              <span class="name">channels.php</span>
+              <span class="desc">Broadcast channel routes.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- storage -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">storage/</span>
+        <span class="desc">Logs, compiled views, file storage.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">app/</span>
+              <span class="desc">User-uploaded files.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">framework/</span>
+              <span class="desc">Cache, sessions, compiled views.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">logs/</span>
+              <span class="desc">Application logs.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- tests -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">tests/</span>
+        <span class="desc">Automated tests.</span>
+      </div>
+      <div class="children">
+        <ul>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Feature/</span>
+              <span class="desc">Feature tests (HTTP requests).</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+          <li class="node dir" aria-expanded="false">
+            <div class="label" tabindex="0">
+              <span class="twisty">▶</span><span class="icon">📁</span>
+              <span class="name">Unit/</span>
+              <span class="desc">Unit tests for classes/methods.</span>
+            </div>
+            <div class="children"><ul></ul></div>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- vendor -->
+    <li class="node dir" aria-expanded="false">
+      <div class="label" tabindex="0">
+        <span class="twisty">▶</span><span class="icon">📁</span>
+        <span class="name">vendor/</span>
+        <span class="desc">Composer dependencies.</span>
+      </div>
+      <div class="children"><ul></ul></div>
+    </li>
+
+    <!-- files at root -->
+    <li class="node file">
+      <div class="label" tabindex="0">
+        <span class="twisty"></span><span class="icon">📄</span>
+        <span class="name">.env</span>
+        <span class="desc">Environment configuration.</span>
+      </div>
+    </li>
+    <li class="node file">
+      <div class="label" tabindex="0">
+        <span class="twisty"></span><span class="icon">📄</span>
+        <span class="name">.env.example</span>
+        <span class="desc">Example environment file.</span>
+      </div>
+    </li>
+    <li class="node file">
+      <div class="label" tabindex="0">
+        <span class="twisty"></span><span class="icon">📄</span>
+        <span class="name">artisan</span>
+        <span class="desc">Artisan CLI entry point.</span>
+      </div>
+    </li>
+    <li class="node file">
+      <div class="label" tabindex="0">
+        <span class="twisty"></span><span class="icon">📄</span>
+        <span class="name">composer.json</span>
+        <span class="desc">Composer package definitions.</span>
+      </div>
+    </li>
+    <li class="node file">
+      <div class="label" tabindex="0">
+        <span class="twisty"></span><span class="icon">📄</span>
+        <span class="name">package.json</span>
+        <span class="desc">NPM package definitions.</span>
+      </div>
+    </li>
+
+  </ul>
+</div>
+
+<script>
+  // Utility: set height with animation
+  function animateHeight(el, expand){
+    if(!el) return;
+    el.style.transition = 'height .22s ease';
+    if(expand){
+      el.style.height = 'auto';
+      const end = el.scrollHeight + 'px';
+      el.style.height = '0px';
+      requestAnimationFrame(() => {
+        el.style.height = end;
+      });
+      const cleanup = () => {
+        el.style.height = 'auto';
+        el.removeEventListener('transitionend', cleanup);
+      };
+      el.addEventListener('transitionend', cleanup);
+    }else{
+      const start = el.scrollHeight + 'px';
+      el.style.height = start;
+      requestAnimationFrame(() => { el.style.height = '0px'; });
+    }
+  }
+
+  function setIcons(li){
+    const icon = li.querySelector(':scope > .label .icon');
+    const twisty = li.querySelector(':scope > .label .twisty');
+    const expanded = li.getAttribute('aria-expanded') === 'true';
+    if(icon) icon.textContent = expanded ? '📂' : '📁';
+    if(twisty) twisty.textContent = expanded ? '▼' : '▶';
+  }
+
+  function toggleNode(li, expand){
+    const children = li.querySelector(':scope > .children');
+    const isExpanded = li.getAttribute('aria-expanded') === 'true';
+    const willExpand = (typeof expand === 'boolean') ? expand : !isExpanded;
+    li.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+    setIcons(li);
+    animateHeight(children, willExpand);
+  }
+
+  function collapseAll(root){
+    root.querySelectorAll('.node.dir[aria-expanded="true"]').forEach(li => toggleNode(li, false));
+  }
+  function expandAll(root){
+    root.querySelectorAll('.node.dir').forEach(li => {
+      const children = li.querySelector(':scope > .children > ul');
+      if(children && children.children.length){ toggleNode(li, true); }
+    });
+  }
+
+  // Init
+  (function initTree(){
+    const tree = document.getElementById('tree');
+
+    // Start with every folder collapsed (top level visible but closed)
+    tree.querySelectorAll('.node.dir').forEach(li => {
+      li.setAttribute('aria-expanded','false');
+      const children = li.querySelector(':scope > .children');
+      if(children){
+        children.style.height = '0px';
+      }
+      setIcons(li);
+    });
+
+    // Click / keyboard handlers on labels
+    tree.addEventListener('click', (e) => {
+      const label = e.target.closest('.label');
+      if(!label) return;
+      const li = label.parentElement;
+      // only toggle for folders
+      if(!li.classList.contains('dir')) return;
+      e.stopPropagation();
+      toggleNode(li);
+    });
+    tree.addEventListener('keydown', (e) => {
+      const label = e.target.closest('.label');
+      if(!label) return;
+      const li = label.parentElement;
+      if(!li.classList.contains('dir')) return;
+
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggleNode(li);
+      }else if(e.key === 'ArrowRight'){
+        // expand
+        if(li.getAttribute('aria-expanded') !== 'true') toggleNode(li, true);
+      }else if(e.key === 'ArrowLeft'){
+        // collapse
+        if(li.getAttribute('aria-expanded') === 'true') toggleNode(li, false);
+      }
+    });
+
+    // Toolbar
+    document.getElementById('expandAll').addEventListener('click', () => expandAll(tree));
+    document.getElementById('collapseAll').addEventListener('click', () => collapseAll(tree));
+  })();
+</script>
+
+</body>
+</html>

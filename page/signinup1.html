@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sliding Auth Form</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    /* Background Gradient Animation */
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(270deg, #8e2de2, #4a00e0, #6a11cb, #2575fc);
+      background-size: 800% 800%;
+      animation: waveMove 15s ease infinite;
+    }
+
+    @keyframes waveMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card {
+      border-radius: 20px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
+      max-width: 420px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .nav-tabs {
+      border-bottom: none;
+    }
+
+    .nav-tabs .nav-link {
+      border: none;
+      color: #6c757d;
+      font-weight: 500;
+    }
+
+    .nav-tabs .nav-link.active {
+      background-color: transparent;
+      border: none;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .form-control {
+      border-radius: 12px;
+    }
+
+    .btn-custom {
+      background: #0022ff;
+      color: white;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 600;
+    }
+
+    .btn-custom:hover {
+      background: #001ecc;
+      color: white;
+    }
+
+    .policy-text {
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+
+    /* Sliding Effect */
+    .tab-content {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-pane {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      transition: all 0.5s ease;
+      opacity: 0;
+      transform: translateX(100%);
+    }
+
+    .tab-pane.active {
+      opacity: 1;
+      transform: translateX(0);
+      position: relative;
+    }
+
+    /* Slide out left */
+    .tab-pane.slide-out-left {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+
+    /* Slide in from left */
+    .tab-pane.slide-in-left {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    /* Slide out right */
+    .tab-pane.slide-out-right {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    /* Slide in from right */
+    .tab-pane.slide-in-right {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card p-4" id="authCard">
+    <h3 class="text-center fw-bold text-primary">Welcome</h3>
+    <p class="text-center text-muted">Enter your credentials to access your account</p>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs justify-content-center mb-3" id="authTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="signin-tab" data-bs-toggle="tab" data-bs-target="#signin" type="button" role="tab">Sign In</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="signup-tab" data-bs-toggle="tab" data-bs-target="#signup" type="button" role="tab">Sign Up</button>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Sign In Form -->
+      <div class="tab-pane active" id="signin" role="tabpanel">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" placeholder="Enter your email">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" placeholder="Enter your password">
+              <span class="input-group-text"><i class="bi bi-eye"></i></span>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-custom">Login</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sign Up Form -->
+      <div class="tab-pane" id="signup" role="tabpanel">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control" placeholder="Enter your full name">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" placeholder="Enter your email">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control" placeholder="Create a password">
+              <span class="input-group-text"><i class="bi bi-eye"></i></span>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-custom">Create Account</button>
+          </div>
+
+          <p class="text-center mt-3 policy-text">
+            By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const signinTab = document.getElementById("signin-tab");
+    const signupTab = document.getElementById("signup-tab");
+    const signinPane = document.getElementById("signin");
+    const signupPane = document.getElementById("signup");
+
+    signinTab.addEventListener("click", () => {
+      signupPane.classList.remove("active");
+      signupPane.classList.add("slide-out-right");
+      signinPane.classList.add("active", "slide-in-left");
+
+      setTimeout(() => {
+        signupPane.classList.remove("slide-out-right");
+        signinPane.classList.remove("slide-in-left");
+      }, 500);
+    });
+
+    signupTab.addEventListener("click", () => {
+      signinPane.classList.remove("active");
+      signinPane.classList.add("slide-out-left");
+      signupPane.classList.add("active", "slide-in-right");
+
+      setTimeout(() => {
+        signinPane.classList.remove("slide-out-left");
+        signupPane.classList.remove("slide-in-right");
+      }, 500);
+    });
+  </script>
+</body>
+</html>

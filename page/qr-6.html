@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR Code Generator & Scanner</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 20px;
+    }
+    #qrcode {
+      margin: 20px auto;
+      width: 200px;
+      height: 200px;
+    }
+    video {
+      border: 1px solid #ccc;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>QR Code Generator</h2>
+  <input type="text" id="qrText" placeholder="Enter text or URL" />
+  <button onclick="generateQR()">Generate QR Code</button>
+  <div id="qrcode"></div>
+
+  <hr>
+
+  <h2>QR Code Scanner</h2>
+  <div id="reader" style="width:300px; margin:auto;"></div>
+  <p><strong>Scanned Result:</strong> <span id="scan-result">None</span></p>
+
+  <script>
+    // Generate QR Code
+    function generateQR() {
+      let qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = ""; // clear previous QR
+      let text = document.getElementById("qrText").value.trim();
+      if (text === "") {
+        alert("Please enter text");
+        return;
+      }
+      new QRCode(qrContainer, {
+        text: text,
+        width: 200,
+        height: 200
+      });
+    }
+
+    // Scan QR Code
+    function onScanSuccess(decodedText) {
+      document.getElementById("scan-result").innerText = decodedText;
+    }
+
+    function onScanError(errorMessage) {
+      // console.log(`Scan error: ${errorMessage}`);
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+      "reader",
+      { fps: 10, qrbox: 250 }
+    );
+    html5QrcodeScanner.render(onScanSuccess, onScanError);
+  </script>
+
+</body>
+</html>

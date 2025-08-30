@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Conditional Stepy Form with jQuery Validator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-steps/1.1.0/jquery.steps.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      padding: 20px;
+    }
+    .wizard > .content {
+      min-height: 200px;
+    }
+    .hidden-step {
+      display: none;
+    }
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Conditional Stepy Form Example</h2>
+
+  <form id="conditional-form" action="#" method="post">
+    <h3>Step 1</h3>
+    <section>
+      <label for="fullname">Full Name *</label><br>
+      <input id="fullname" name="fullname" type="text" class="required" /><br><br>
+
+      <label for="choice">Do you want to answer more questions? *</label><br>
+      <select id="choice" name="choice" class="required">
+        <option value="">-- select --</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </section>
+
+    <h3>Step 2 (Conditional)</h3>
+    <section id="conditional-step">
+      <label for="age">Your Age *</label><br>
+      <input id="age" name="age" type="number" min="1" class="required" /><br><br>
+
+      <label for="gender">Gender *</label><br>
+      <select id="gender" name="gender" class="required">
+        <option value="">-- select --</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+      </select>
+    </section>
+
+    <h3>Final Step</h3>
+    <section>
+      <h4>Confirm & Submit</h4>
+      <p>Please check your answers and submit.</p>
+      <button type="submit">Submit</button>
+    </section>
+  </form>
+
+  <!-- jQuery & Plugins -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-steps/1.1.0/jquery.steps.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+
+  <script>
+    $(function () {
+      var form = $("#conditional-form");
+
+      // Initialize jQuery Validation
+      form.validate({
+        errorPlacement: function errorPlacement(error, element) {
+          error.insertAfter(element);
+        }
+      });
+
+      // Initialize jQuery Steps
+      form.steps({
+        headerTag: "h3",
+        bodyTag: "section",
+        transitionEffect: "fade",
+        autoFocus: true,
+        onStepChanging: function (event, currentIndex, newIndex) {
+          // Always allow going backward
+          if (currentIndex > newIndex) {
+            return true;
+          }
+
+          // Validation before moving forward
+          form.validate().settings.ignore = ":disabled,:hidden";
+          if (!form.valid()) {
+            return false;
+          }
+
+          // Conditional logic
+          if (currentIndex === 0) {
+            var choice = $("#choice").val();
+            if (choice === "no" && newIndex === 1) {
+              // Skip Step 2 if user selected NO
+              form.steps("next"); 
+              return false;
+            }
+          }
+
+          return true;
+        },
+        onFinishing: function (event, currentIndex) {
+          form.validate().settings.ignore = ":disabled";
+          return form.valid();
+        },
+        onFinished: function (event, currentIndex) {
+          alert("Form Submitted!");
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice To-Do with Working Delete</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+    }
+    #start-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #fff;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎤 Voice To-Do List (Commands Fixed)</h1>
+<button id="start-btn">Start Listening</button>
+<ul id="todo-list"></ul>
+
+<script>
+  const startBtn = document.getElementById('start-btn');
+  const todoList = document.getElementById('todo-list');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const numberWords = {
+    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'for': 4,
+    'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10
+  };
+
+  let isListening = false;
+
+  const recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+
+  startBtn.addEventListener('click', () => {
+    if (!isListening) {
+      isListening = true;
+      recognition.start();
+      startBtn.innerText = 'Listening... 🎤 (Tap to Stop)';
+    } else {
+      isListening = false;
+      recognition.stop();
+      startBtn.innerText = 'Start Listening';
+    }
+  });
+
+  recognition.onresult = function(event) {
+    let transcript = event.results[0][0].transcript.trim().toLowerCase();
+    console.log("Heard:", transcript);
+    handleVoiceCommand(transcript);
+  };
+
+  recognition.onend = function() {
+    if (isListening) recognition.start();
+  };
+
+  recognition.onerror = function(event) {
+    console.error("Speech recognition error:", event.error);
+    isListening = false;
+    startBtn.innerText = 'Start Listening';
+  };
+
+  function speak(text) {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    speechSynthesis.speak(utter);
+  }
+
+  function addTodo(text) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    todoList.appendChild(li);
+  }
+
+  function deleteAllTodos() {
+    todoList.innerHTML = '';
+  }
+
+  function markAllDone() {
+    todoList.querySelectorAll('li').forEach(item => item.classList.add('done'));
+  }
+
+  function deleteTodoByIndex(index) {
+    const items = todoList.querySelectorAll('li');
+    if (index >= 0 && index < items.length) {
+      items[index].remove();
+      return true;
+    }
+    return false;
+  }
+
+  function markDoneByIndex(index) {
+    const items = todoList.querySelectorAll('li');
+    if (index >= 0 && index < items.length) {
+      items[index].classList.add('done');
+      return true;
+    }
+    return false;
+  }
+
+  function wordToNumber(word) {
+    if (!isNaN(word)) return parseInt(word);
+    if (numberWords[word] !== undefined) return numberWords[word];
+    return -1;
+  }
+
+  function handleVoiceCommand(command) {
+    if (command.startsWith('add ')) {
+      const task = command.replace('add ', '').trim();
+      addTodo(task);
+      speak(`Task added: ${task}`);
+    } else if (command === 'delete all tasks') {
+      deleteAllTodos();
+      speak("All tasks deleted");
+    } else if (command === 'mark all done') {
+      markAllDone();
+      speak("All tasks marked as done");
+    } else if (command.startsWith('delete ')) {
+      const part = command.replace('delete ', '').trim();
+      const index = wordToNumber(part) - 1;
+      const success = deleteTodoByIndex(index);
+      speak(success ? `Task ${index + 1} deleted` : `Task ${index + 1} not found`);
+    } else if (command.startsWith('mark ') && command.endsWith(' done')) {
+      const part = command.replace('mark ', '').replace(' done', '').trim();
+      const index = wordToNumber(part) - 1;
+      const success = markDoneByIndex(index);
+      speak(success ? `Task ${index + 1} marked as done` : `Task ${index + 1} not found`);
+    } else {
+      addTodo(command);
+      speak(`Task added: ${command}`);
+    }
+  }
+</script>
+
+</body>
+</html>

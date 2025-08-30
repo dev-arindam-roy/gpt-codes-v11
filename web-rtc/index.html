@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebRTC Video Chat</title>
+  <style>
+    video {
+      width: 45%;
+      margin: 10px;
+      border: 2px solid #333;
+      border-radius: 10px;
+    }
+    textarea {
+      width: 90%;
+      height: 100px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>WebRTC Video Chat (Manual Signaling)</h2>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <video id="remoteVideo" autoplay playsinline></video>
+
+  <br>
+  <button onclick="start()">Start</button>
+  <button onclick="createOffer()">Create Offer</button>
+  <button onclick="createAnswer()">Create Answer</button>
+  <br>
+
+  <textarea id="offer" placeholder="Paste Offer/Answer here..."></textarea>
+  <button onclick="setRemote()">Set Remote Description</button>
+
+  <script>
+    let localVideo = document.getElementById('localVideo');
+    let remoteVideo = document.getElementById('remoteVideo');
+    let peerConnection;
+    let localStream;
+
+    const config = {
+      iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+    };
+
+    async function start() {
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      localVideo.srcObject = localStream;
+
+      peerConnection = new RTCPeerConnection(config);
+
+      localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+      });
+
+      peerConnection.ontrack = event => {
+        remoteVideo.srcObject = event.streams[0];
+      };
+
+      peerConnection.onicecandidate = event => {
+        if (event.candidate) {
+          console.log('ICE Candidate:', event.candidate);
+        }
+      };
+    }
+
+    async function createOffer() {
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      document.getElementById('offer').value = JSON.stringify(peerConnection.localDescription);
+    }
+
+    async function createAnswer() {
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+      document.getElementById('offer').value = JSON.stringify(peerConnection.localDescription);
+    }
+
+async function setRemote() {
+  const remoteDesc = JSON.parse(document.getElementById('offer').value);
+
+  if (!peerConnection) {
+    peerConnection = new RTCPeerConnection(config);
+
+    peerConnection.ontrack = event => {
+      remoteVideo.srcObject = event.streams[0];
+    };
+
+    peerConnection.onicecandidate = event => {
+      if (event.candidate) {
+        console.log('ICE Candidate:', event.candidate);
+      }
+    };
+
+    // Add local stream if not already added
+    if (localStream) {
+      localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+      });
+    }
+  }
+
+  // Set remote description
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(remoteDesc));
+
+  // Only create answer if the remote description is an offer
+  if (remoteDesc.type === "offer") {
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    document.getElementById('offer').value = JSON.stringify(peerConnection.localDescription);
+  }
+}
+
+
+
+    // async function setRemote() {
+    //   const remoteDesc = JSON.parse(document.getElementById('offer').value);
+    //   await peerConnection.setRemoteDescription(new RTCSessionDescription(remoteDesc));
+
+    //   if (remoteDesc.type === "offer") {
+    //     const answer = await peerConnection.createAnswer();
+    //     await peerConnection.setLocalDescription(answer);
+    //     document.getElementById('offer').value = JSON.stringify(peerConnection.localDescription);
+    //   }
+    // }
+  </script>
+</body>
+</html>

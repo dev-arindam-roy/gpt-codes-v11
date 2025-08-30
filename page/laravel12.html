@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Laravel 12 Directory Structure with Descriptions</title>
+<style>
+    body {
+        font-family: Consolas, monospace;
+        background: #f5f5f5;
+        padding: 20px;
+    }
+    .tree ul {
+        list-style-type: none;
+        padding-left: 20px;
+        border-left: 1px dashed #aaa;
+    }
+    .tree li {
+        margin: 4px 0;
+        padding-left: 5px;
+        position: relative;
+    }
+    .tree li::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 10px;
+        width: 8px;
+        height: 1px;
+        background: #aaa;
+    }
+    .folder {
+        font-weight: bold;
+        color: #2a4d7a;
+    }
+    .file {
+        color: #555;
+    }
+    .desc {
+        font-size: 0.9em;
+        color: #666;
+        margin-left: 5px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Laravel 12 Directory Structure</h1>
+
+<div class="tree">
+    <ul>
+        <li class="folder">app/ <span class="desc">Core application code</span>
+            <ul>
+                <li class="folder">Console/ <span class="desc">Custom Artisan commands</span></li>
+                <li class="folder">Exceptions/ <span class="desc">Exception handling classes</span></li>
+                <li class="folder">Http/ <span class="desc">Controllers, middleware, form requests</span>
+                    <ul>
+                        <li class="folder">Controllers/ <span class="desc">Controller classes for handling requests</span></li>
+                        <li class="folder">Middleware/ <span class="desc">HTTP request filters</span></li>
+                        <li class="folder">Requests/ <span class="desc">Form request validation logic</span></li>
+                    </ul>
+                </li>
+                <li class="folder">Models/ <span class="desc">Eloquent ORM models</span></li>
+                <li class="folder">Providers/ <span class="desc">Service provider classes</span></li>
+                <li class="folder">Broadcasting/ <span class="desc">Broadcast channel definitions</span></li>
+                <li class="folder">Events/ <span class="desc">Event classes for the app</span></li>
+                <li class="folder">Jobs/ <span class="desc">Queueable job classes</span></li>
+                <li class="folder">Listeners/ <span class="desc">Event listener classes</span></li>
+                <li class="folder">Mail/ <span class="desc">Email sending classes</span></li>
+                <li class="folder">Notifications/ <span class="desc">Notification classes</span></li>
+                <li class="folder">Policies/ <span class="desc">Authorization policies</span></li>
+                <li class="folder">Rules/ <span class="desc">Custom validation rules</span></li>
+            </ul>
+        </li>
+        <li class="folder">bootstrap/ <span class="desc">Framework bootstrap and caching</span>
+            <ul>
+                <li class="folder">cache/ <span class="desc">Optimized cache files</span></li>
+                <li class="file">app.php <span class="desc">Main Laravel bootstrap file</span></li>
+            </ul>
+        </li>
+        <li class="folder">config/ <span class="desc">Configuration files for the app</span></li>
+        <li class="folder">database/ <span class="desc">Database-related files</span>
+            <ul>
+                <li class="folder">factories/ <span class="desc">Model factories for seeding/testing</span></li>
+                <li class="folder">migrations/ <span class="desc">Database schema migration files</span></li>
+                <li class="folder">seeders/ <span class="desc">Database seed classes</span></li>
+            </ul>
+        </li>
+        <li class="folder">public/ <span class="desc">Web entry point and public assets</span></li>
+        <li class="folder">resources/ <span class="desc">View templates and frontend assets</span>
+            <ul>
+                <li class="folder">views/ <span class="desc">Blade view templates</span></li>
+                <li class="folder">css/ <span class="desc">Uncompiled CSS files</span></li>
+                <li class="folder">js/ <span class="desc">Uncompiled JavaScript files</span></li>
+                <li class="folder">lang/ <span class="desc">Localization files</span></li>
+            </ul>
+        </li>
+        <li class="folder">routes/ <span class="desc">Application route definitions</span>
+            <ul>
+                <li class="file">web.php <span class="desc">Web routes (session + CSRF)</span></li>
+                <li class="file">api.php <span class="desc">API routes (stateless)</span></li>
+                <li class="file">console.php <span class="desc">Console command routes</span></li>
+                <li class="file">channels.php <span class="desc">Broadcast channel routes</span></li>
+            </ul>
+        </li>
+        <li class="folder">storage/ <span class="desc">App-generated files</span>
+            <ul>
+                <li class="folder">app/ <span class="desc">User-uploaded files</span></li>
+                <li class="folder">framework/ <span class="desc">Framework cache, sessions, views</span></li>
+                <li class="folder">logs/ <span class="desc">Log files</span></li>
+            </ul>
+        </li>
+        <li class="folder">tests/ <span class="desc">Automated tests</span>
+            <ul>
+                <li class="folder">Feature/ <span class="desc">Feature tests</span></li>
+                <li class="folder">Unit/ <span class="desc">Unit tests</span></li>
+            </ul>
+        </li>
+        <li class="folder">vendor/ <span class="desc">Composer dependencies</span></li>
+        <li class="file">.env <span class="desc">Environment configuration</span></li>
+        <li class="file">.env.example <span class="desc">Example environment file</span></li>
+        <li class="file">artisan <span class="desc">Artisan CLI entry file</span></li>
+        <li class="file">composer.json <span class="desc">Composer package definitions</span></li>
+        <li class="file">package.json <span class="desc">NPM package definitions</span></li>
+    </ul>
+</div>
+
+</body>
+</html>

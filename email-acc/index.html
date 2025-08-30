@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+
+
+<div id="g_id_onload"
+     data-client_id="YOUR_GOOGLE_CLIENT_ID"
+     data-context="signup"
+     data-ux_mode="popup"
+     data-callback="handleCredentialResponse"
+     data-auto_prompt="true">
+</div>
+
+<div class="g_id_signin"
+     data-type="standard"
+     data-size="large"
+     data-theme="outline"
+     data-text="signup_with"
+     data-shape="rectangular"
+     data-logo_alignment="left"
+     style="display: none;">
+</div>
+
+<script>
+function handleCredentialResponse(response) {
+  const token = response.credential;
+  // Send token to your backend to verify and fetch user info
+  console.log("ID Token:", token);
+}
+</script>
+
+</body>
+</html>
+

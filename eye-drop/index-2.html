@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🎨 Advanced EyeDropper Color Picker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      background: #f4f4f4;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    #colorPreview {
+      width: 100px;
+      height: 100px;
+      border: 2px solid #000;
+      margin: 20px auto;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    #colorCode {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      cursor: pointer;
+      user-select: all;
+    }
+
+    .history {
+      margin-top: 30px;
+    }
+
+    .history h3 {
+      margin-bottom: 10px;
+    }
+
+    .color-box {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 1px solid #999;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .color-box span {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎨 EyeDropper Color Picker</h1>
+  <button id="pickColor">Pick a Color</button>
+  <button id="exportJSON">⬇ Export as JSON</button>
+
+  <div id="colorPreview"></div>
+  <div id="colorCode" title="Click to copy">#ffffff</div>
+  <div id="colorName"></div>
+
+  <div class="history">
+    <h3>🕘 Color History</h3>
+    <div id="colorHistory"></div>
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/ntc@0.0.1/ntc.min.js"></script>
+
+  <script>
+    const pickBtn = document.getElementById('pickColor');
+    const preview = document.getElementById('colorPreview');
+    const code = document.getElementById('colorCode');
+    const nameBox = document.getElementById('colorName');
+    const historyBox = document.getElementById('colorHistory');
+    const exportBtn = document.getElementById('exportJSON');
+
+    let history = [];
+
+    // const getColorName = (hex) => {
+    //   const simpleNames = {
+    //     '#ff0000': 'Red',
+    //     '#00ff00': 'Lime',
+    //     '#0000ff': 'Blue',
+    //     '#ffffff': 'White',
+    //     '#000000': 'Black',
+    //     '#ffff00': 'Yellow',
+    //     '#00ffff': 'Cyan',
+    //     '#ff00ff': 'Magenta',
+    //     '#808080': 'Gray',
+    //     '#800000': 'Maroon'
+    //   };
+    //   return simpleNames[hex.toLowerCase()] || 'Custom Color';
+    // };
+
+    const getColorName = (hex) => {
+        const match = ntc.name(hex);
+        return match[1]; // e.g. "Persian Red"
+    };
+
+    const addToHistory = (hex) => {
+      if (history.includes(hex)) return;
+      history.push(hex);
+      const box = document.createElement('div');
+      box.className = 'color-box';
+      box.style.backgroundColor = hex;
+      const label = document.createElement('span');
+      label.textContent = getColorName(hex);
+      box.appendChild(label);
+      box.title = hex;
+      box.onclick = () => {
+        preview.style.backgroundColor = hex;
+        code.textContent = hex;
+        nameBox.textContent = getColorName(hex);
+      };
+      historyBox.appendChild(box);
+    };
+
+    pickBtn.onclick = async () => {
+      if (!window.EyeDropper) {
+        alert('EyeDropper API is not supported in this browser.');
+        return;
+      }
+
+      try {
+        const eyeDropper = new EyeDropper();
+        const result = await eyeDropper.open();
+        const hex = result.sRGBHex;
+        preview.style.backgroundColor = hex;
+        code.textContent = hex;
+        nameBox.textContent = getColorName(hex);
+        addToHistory(hex);
+      } catch (err) {
+        console.warn('Pick canceled:', err);
+      }
+    };
+
+    code.onclick = () => {
+      navigator.clipboard.writeText(code.textContent).then(() => {
+        alert('Copied: ' + code.textContent);
+      });
+    };
+
+    exportBtn.onclick = () => {
+      const json = JSON.stringify(history.map(hex => ({
+        hex,
+        name: getColorName(hex)
+      })), null, 2);
+
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'color-history.json';
+      a.click();
+
+      URL.revokeObjectURL(url);
+    };
+  </script>
+
+</body>
+</html>

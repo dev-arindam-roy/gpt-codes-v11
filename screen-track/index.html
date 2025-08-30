@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen Time Tracker & Focus App</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f4f4;
+      padding: 2rem;
+      text-align: center;
+    }
+    .log {
+      margin-top: 1rem;
+      background: white;
+      border: 1px solid #ddd;
+      padding: 1rem;
+      max-width: 600px;
+      margin-inline: auto;
+      border-radius: 0.5rem;
+      text-align: left;
+    }
+    .log-entry {
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Focus Time Tracker</h1>
+  <p>Status: <span id="status">Checking...</span></p>
+  <p>Active Time: <span id="active-time">0</span> mins</p>
+  <p>Idle Time: <span id="idle-time">0</span> mins</p>
+  <div class="log" id="log-box">
+    <strong>Today Log:</strong>
+    <div id="log"></div>
+  </div>
+
+  <script>
+    let activeTime = 0;
+    let idleTime = 0;
+    let idleTimeout = null;
+    let lastActivity = Date.now();
+    let isIdle = false;
+
+    const statusEl = document.getElementById('status');
+    const activeTimeEl = document.getElementById('active-time');
+    const idleTimeEl = document.getElementById('idle-time');
+    const logEl = document.getElementById('log');
+
+    // Request notification permission
+    if (Notification.permission !== 'granted') {
+      Notification.requestPermission();
+    }
+
+    // Wake Lock
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => {
+          console.log('Wake Lock was released');
+        });
+        console.log('Wake Lock is active');
+      } catch (err) {
+        console.error(`${err.name}, ${err.message}`);
+      }
+    }
+
+    // Detect activity
+    function resetIdleTimer() {
+      lastActivity = Date.now();
+      if (isIdle) {
+        isIdle = false;
+        statusEl.textContent = 'Active';
+      }
+      if (idleTimeout) clearTimeout(idleTimeout);
+
+      idleTimeout = setTimeout(() => {
+        isIdle = true;
+        statusEl.textContent = 'Idle';
+        sendNotification('⏸️ You\'ve been idle. Get back to work!');
+      }, 60000); // 1 min idle
+    }
+
+    // Real-time status update every second
+    setInterval(() => {
+      const now = Date.now();
+      if (now - lastActivity < 60000) {
+        if (isIdle) {
+          isIdle = false;
+          statusEl.textContent = 'Active';
+        }
+      } else {
+        if (!isIdle) {
+          isIdle = true;
+          statusEl.textContent = 'Idle';
+        }
+      }
+    }, 1000);
+
+    // Send notification
+    function sendNotification(message) {
+      if (Notification.permission === 'granted') {
+        new Notification(message);
+      }
+    }
+
+    // Track time
+    setInterval(() => {
+      const now = Date.now();
+      if (now - lastActivity < 60000) {
+        activeTime++;
+        saveLogEntry('Active');
+      } else {
+        idleTime++;
+        saveLogEntry('Idle');
+      }
+      activeTimeEl.textContent = Math.floor(activeTime);
+      idleTimeEl.textContent = Math.floor(idleTime);
+    }, 60000); // every minute
+
+    // Save log to localStorage (simplified for demo)
+    function saveLogEntry(state) {
+      const date = new Date().toLocaleDateString();
+      let logs = JSON.parse(localStorage.getItem('focus-log') || '{}');
+      if (!logs[date]) logs[date] = [];
+      logs[date].push(`${new Date().toLocaleTimeString()} - ${state}`);
+      localStorage.setItem('focus-log', JSON.stringify(logs));
+      renderLog();
+    }
+
+    function renderLog() {
+      const date = new Date().toLocaleDateString();
+      const logs = JSON.parse(localStorage.getItem('focus-log') || '{}');
+      logEl.innerHTML = '';
+      (logs[date] || []).forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.textContent = entry;
+        logEl.appendChild(div);
+      });
+    }
+
+    // Init
+    window.onload = () => {
+      resetIdleTimer();
+      requestWakeLock();
+      renderLog();
+    }
+
+    ['mousemove', 'keydown', 'mousedown', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, resetIdleTimer);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<html>
+
+<head>
+    <style>
+        .bg-wave {
+            width: 100%;
+            height: 100vh;
+            /* background: linear-gradient(270deg, #ff6ec4, #7873f5, #4facfe, #43e97b); */
+            /* background: linear-gradient(270deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee); */
+            /* background: linear-gradient(270deg, #ff00cc, #333399, #00fff7, #ff0080); */
+            /* background: linear-gradient(270deg, #11998e, #38ef7d, #56ab2f, #a8e063); */
+            /* background: linear-gradient(270deg, #11998e, #38ef7d, #56ab2f, #a8e063); */
+            /* background: linear-gradient(270deg, #ff512f, #dd2476, #f857a6, #ff5858); */
+            /* background: linear-gradient(270deg, #000428, #004e92, #0f2027, #2c5364); */
+
+            /* background: linear-gradient(270deg, #fceabb, #f8b500, #ff9a00, #ff6a00); */
+            background: linear-gradient(270deg, #00c6ff, #0072ff, #43cea2, #185a9d);
+
+            background-size: 800% 800%;
+            animation: waveMove 15s ease infinite;
+        }
+
+        @keyframes waveMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-wave" style="width: 100%; height: 100vh;"></div>
+</body>
+
+</html>

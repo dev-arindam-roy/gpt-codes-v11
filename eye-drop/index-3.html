@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Color Name with EyeDropper</title>
+  <script src="https://unpkg.com/ntcjs@1.0.1/ntc.min.js"></script>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 3rem; }
+    #preview { width: 100px; height: 100px; margin: 1rem auto; border: 2px solid #333; }
+  </style>
+</head>
+<body>
+  <h1>🎨 EyeDropper + AI Color Name</h1>
+  <button id="pickColor">Pick a Color</button>
+  <div id="preview"></div>
+  <div id="colorCode"></div>
+  <div id="colorName"></div>
+
+  <script>
+    const btn = document.getElementById('pickColor');
+    const preview = document.getElementById('preview');
+    const code = document.getElementById('colorCode');
+    const name = document.getElementById('colorName');
+
+    btn.onclick = async () => {
+      if (!window.EyeDropper) {
+        alert('Your browser does not support EyeDropper API');
+        return;
+      }
+
+      const dropper = new EyeDropper();
+      try {
+        const result = await dropper.open();
+        const hex = result.sRGBHex;
+        preview.style.backgroundColor = hex;
+        code.textContent = hex;
+        const match = ntc.name(hex);
+        name.textContent = 'AI Color Name: ' + match[1];
+      } catch (e) {
+        console.error("Pick canceled:", e);
+      }
+    };
+  </script>
+</body>
+</html>

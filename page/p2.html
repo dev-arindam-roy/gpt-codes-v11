@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Arindam Roy — Senior Full Stack Developer</title>
+
+  <!-- AOS (Animate On Scroll) -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-1: #f6f8fb;
+      --glass: rgba(255,255,255,0.65);
+      --muted: #6b7280;
+      --accent1: #7b61ff;
+      --accent2: #24c6dc;
+      --card-shadow: 0 10px 30px rgba(20,20,40,0.06);
+      --glass-border: rgba(255,255,255,0.55);
+      --glass-2: rgba(255,255,255,0.75);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(123,97,255,0.08), transparent 8%),
+                  radial-gradient(1000px 400px at 95% 90%, rgba(36,198,220,0.06), transparent 8%),
+                  var(--bg-1);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-y:auto;
+      scroll-behavior:smooth;
+    }
+
+    /* page container */
+    .wrap{max-width:1200px;margin:32px auto;padding:28px;}
+
+    /* header / hero */
+    header.hero{
+      position:relative;
+      min-height:84vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:20px;
+      padding:48px;
+      overflow:visible;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.5));
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(8px) saturate(120%);
+    }
+    /* particles container */
+    #particles-js{position:absolute;inset:0;border-radius:20px;z-index:0;pointer-events:none;opacity:0.9}
+
+    .hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 420px;gap:36px;align-items:center;width:100%}
+    .hero-left{
+      padding:8px 12px;
+    }
+    .eyebrow{color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-bottom:12px}
+    h1{
+      font-size: clamp(28px, 4.3vw, 46px);
+      line-height:1.02;
+      margin:0;
+      font-weight:800;
+      background:linear-gradient(90deg,var(--accent1),var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      display:inline-block;
+    }
+    .headline-sub{
+      font-size:18px;color:#0b1220;margin-top:10px;
+    }
+    .typing{color:var(--accent1);font-weight:700;border-right:2px solid rgba(123,97,255,0.6);padding-right:6px;white-space:nowrap;overflow:hidden;display:inline-block}
+
+    /* CTA / buttons */
+    .cta-row{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;border:none;cursor:pointer;font-weight:700;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+      transition:transform .18s ease, box-shadow .18s ease;
+      text-decoration:none;color:white;
+    }
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));}
+    .btn-outline{
+      background:transparent;color:var(--muted);border:1px solid rgba(15,23,42,0.06);backdrop-filter: blur(6px);
+    }
+    .btn:hover{transform:translateY(-4px)}
+    .meta-row{margin-top:18px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;font-weight:600}
+
+    /* right card */
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.72));
+      border-radius:16px;padding:18px;border:1px solid var(--glass-border);
+      box-shadow:0 8px 30px rgba(20,20,40,0.06);
+      transform: translateZ(0);
+    }
+    .profile{
+      display:flex;gap:16px;align-items:center;
+    }
+    .avatar{
+      width:80px;height:80px;border-radius:14px;background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      box-shadow:0 8px 20px rgba(123,97,255,0.12);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:22px;
+      flex-shrink:0;
+    }
+    .profile-info h3{margin:0;font-size:18px}
+    .profile-info p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .stats{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .stat{background:var(--glass-2);padding:8px 12px;border-radius:12px;border:1px solid rgba(0,0,0,0.03)}
+    .stat strong{display:block;font-size:16px}
+
+    /* sections */
+    section.panel{margin-top:28px;padding:28px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.7));box-shadow:var(--card-shadow);border:1px solid var(--glass-border)}
+    section h2{margin:0 0 18px;font-size:20px;color:#0b1220;display:flex;align-items:center;gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{padding:16px;border-radius:12px;background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.6);box-shadow:0 6px 20px rgba(10,12,35,0.04);transition:transform .18s ease}
+    .card:hover{transform:translateY(-8px)}
+    .card h4{margin:0 0 8px;font-size:15px}
+    .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+
+    /* Skill bars */
+    .skill{margin-bottom:12px}
+    .skill .label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .bar{height:10px;background:#e6eef6;border-radius:999px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));transition:width 1s cubic-bezier(.2,.9,.3,1)}
+
+    /* timeline */
+    .timeline{position:relative;padding-left:14px;border-left:2px dashed rgba(11,17,34,0.06)}
+    .timeline-item{position:relative;padding:10px 0 18px}
+    .timeline-item:before{content:'';position:absolute;left:-9px;top:12px;width:14px;height:14px;border-radius:50%;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 6px 14px rgba(123,97,255,0.12)}
+
+    /* projects */
+    .projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .proj-card{display:flex;gap:16px;align-items:center;padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.72),rgba(255,255,255,0.6));border:1px solid rgba(0,0,0,0.04)}
+    .proj-thumb{width:86px;height:64px;border-radius:8px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+    .proj-meta h4{margin:0;font-size:15px}
+    .proj-meta p{margin:8px 0 0;color:var(--muted);font-size:13px}
+
+    /* tech chips */
+    .tech-chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{padding:8px 12px;border-radius:999px;background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));border:1px solid rgba(0,0,0,0.04);font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(12,18,40,0.03)}
+
+    /* contact / form */
+    .contact-grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .contact-form input,.contact-form textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);font-size:14px}
+    .contact-form button{width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;font-weight:800;cursor:pointer}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero-inner{grid-template-columns: 1fr}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .projects-grid{grid-template-columns:1fr}
+      .contact-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:560px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    /* small utilities */
+    .muted{color:var(--muted);font-weight:600}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <!-- HERO -->
+    <header class="hero" role="banner">
+      <div id="particles-js"></div>
+
+      <div class="hero-inner" data-aos="fade-up" data-aos-duration="1000">
+        <div class="hero-left">
+          <div class="eyebrow">Hello — I'm</div>
+          <h1>Arindam Roy</h1>
+          <div class="headline-sub">
+            <span class="typing" id="typing"></span>
+            <div class="small" style="margin-top:8px">Senior Full Stack Developer • Laravel • React • Node.js • Cloud Architect</div>
+          </div>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" id="downloadResumeBtn" title="Download Resume">
+              ⬇️ Download Resume
+            </a>
+            <a class="btn btn-outline" href="#contact">Let's talk</a>
+          </div>
+
+          <div class="meta-row">
+            <div>📍 India</div>
+            <div>💼 10+ yrs</div>
+            <div>⚙️ Open to freelance & leadership roles</div>
+          </div>
+        </div>
+
+        <aside class="hero-card" data-aos="fade-left" data-aos-duration="900" data-aos-delay="120">
+          <div class="profile">
+            <div class="avatar">AR</div>
+            <div class="profile-info">
+              <h3>Arindam Roy</h3>
+              <p class="small">Senior Web Engineer — Expertise in scalable systems, cloud, and product-led engineering</p>
+            </div>
+          </div>
+
+          <div class="stats" style="margin-top:14px">
+            <div class="stat"><span class="small">Projects</span><strong>60+</strong></div>
+            <div class="stat"><span class="small">Clients</span><strong>30+</strong></div>
+            <div class="stat"><span class="small">Mentored</span><strong>12</strong></div>
+          </div>
+
+          <div style="margin-top:18px" class="small">Core strengths</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="chip">Architecture</div>
+            <div class="chip">API Design</div>
+            <div class="chip">DevOps</div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <!-- ABOUT + SKILLS -->
+    <section class="panel" id="about" data-aos="fade-up" data-aos-duration="900">
+      <h2>About</h2>
+      <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;margin-top:12px">
+        <div style="flex:1;min-width:320px">
+          <p class="small" style="margin-bottom:12px">
+            I'm a Senior Full Stack Developer with over a decade of experience building web products that scale.
+            I lead teams, design resilient backends, craft intuitive frontends and own the entire delivery lifecycle.
+            My work spans Laravel, React, Node.js, AWS, Docker and end-to-end CI/CD.
+          </p>
+
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px">
+            <div class="card small"><strong>Location</strong><div class="muted">Kolkata, India</div></div>
+            <div class="card small"><strong>Availability</strong><div class="muted">Open to contract & full-time</div></div>
+            <div class="card small"><strong>Contact</strong><div class="muted">arindam@example.com</div></div>
+            <div class="card small"><strong>Languages</strong><div class="muted">English, Bengali, Hindi</div></div>
+          </div>
+        </div>
+
+        <div style="width:360px;min-width:260px">
+          <div style="font-weight:700;margin-bottom:8px">Top Skills</div>
+          <div class="skill"><div class="label"><span>Laravel / PHP</span><span>95%</span></div><div class="bar"><i data-width="95%"></i></div></div>
+          <div class="skill"><div class="label"><span>React / JS</span><span>92%</span></div><div class="bar"><i data-width="92%"></i></div></div>
+          <div class="skill"><div class="label"><span>AWS / DevOps</span><span>88%</span></div><div class="bar"><i data-width="88%"></i></div></div>
+          <div class="skill"><div class="label"><span>System Design</span><span>90%</span></div><div class="bar"><i data-width="90%"></i></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="panel" id="experience" data-aos="fade-up" data-aos-duration="900">
+      <h2>Experience</h2>
+      <div class="timeline" style="margin-top:12px">
+        <div class="timeline-item" data-aos="fade-right" data-aos-duration="700">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Senior Web Engineer — Codeclouds IT Solutions</strong><div class="small muted">2015 — Present</div></div>
+            <div class="small muted">Leadership • Architecture • Delivery</div>
+          </div>
+          <p class="small" style="margin-top:8px">Led enterprise projects, integrated cloud infra, mentored teams, and drove architecture decisions across full-stack stacks.</p>
+        </div>
+
+        <div class="timeline-item" data-aos="fade-right" data-aos-duration="700" data-aos-delay="80">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Full Stack Developer — Freelance / Agencies</strong><div class="small muted">2012 — 2015</div></div>
+            <div class="small muted">Product Delivery • API Design</div>
+          </div>
+          <p class="small" style="margin-top:8px">Delivered custom web applications for startups and SMEs, focusing on performance and maintainability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="panel" id="projects" data-aos="fade-up" data-aos-duration="900">
+      <h2>Featured Projects</h2>
+
+      <div class="projects-grid" style="margin-top:12px">
+        <div class="proj-card" data-aos="zoom-in" data-aos-duration="700">
+          <div class="proj-thumb">CRM</div>
+          <div class="proj-meta"><h4>AI-Powered CRM</h4><p>Laravel-based CRM with analytics and agentic workflows for automation and lead scoring.</p></div>
+        </div>
+
+        <div class="proj-card" data-aos="zoom-in" data-aos-duration="700" data-aos-delay="60">
+          <div class="proj-thumb">ANL</div>
+          <div class="proj-meta"><h4>Analytics Dashboard</h4><p>Real-time dashboards with WebSocket data-streaming, charts and predictive models.</p></div>
+        </div>
+
+        <div class="proj-card" data-aos="zoom-in" data-aos-duration="700" data-aos-delay="120">
+          <div class="proj-thumb">CHAT</div>
+          <div class="proj-meta"><h4>Chatbot Platform</h4><p>Multichannel AI chatbot with NLU, intents and multilingual support.</p></div>
+        </div>
+
+        <div class="proj-card" data-aos="zoom-in" data-aos-duration="700" data-aos-delay="180">
+          <div class="proj-thumb">SHOP</div>
+          <div class="proj-meta"><h4>E-commerce Platform</h4><p>High-performance store with microservices, search indexing and payments integration.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section class="panel" id="tech" data-aos="fade-up" data-aos-duration="900">
+      <h2>Tech Stack</h2>
+      <div style="margin-top:12px" class="tech-chips">
+        <div class="chip">Laravel</div>
+        <div class="chip">React</div>
+        <div class="chip">Node.js</div>
+        <div class="chip">MySQL / MariaDB</div>
+        <div class="chip">Postgres</div>
+        <div class="chip">Docker</div>
+        <div class="chip">Kubernetes</div>
+        <div class="chip">AWS</div>
+        <div class="chip">Redis</div>
+        <div class="chip">ElasticSearch</div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="panel" id="contact" data-aos="fade-up" data-aos-duration="900">
+      <h2>Contact</h2>
+      <div class="contact-grid" style="margin-top:12px">
+        <div>
+          <p class="small">Want to work together? Tell me about your project — I respond within 24–48 hours for serious inquiries.</p>
+
+          <div style="margin-top:12px">
+            <div class="card small"><strong>Email</strong><div class="muted">arindam@example.com</div></div>
+            <div class="card small" style="margin-top:10px"><strong>LinkedIn</strong><div class="muted">linkedin.com/in/arindam</div></div>
+            <div class="card small" style="margin-top:10px"><strong>Open for</strong><div class="muted">Freelance / Lead roles / Consulting</div></div>
+          </div>
+
+          <div style="margin-top:14px" class="small">Quick availability</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="chip">Weekdays</div>
+            <div class="chip">Remote-friendly</div>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm" onsubmit="return false;">
+          <input placeholder="Your name" id="cfName" required />
+          <input placeholder="Your email" id="cfEmail" required />
+          <textarea placeholder="Brief message" id="cfMessage" rows="4"></textarea>
+          <button id="sendBtn">Send Message</button>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Arindam Roy • Built with ❤️ — Need adjustments? Tell me what to tweak.
+    </footer>
+  </div>
+
+  <!-- Dependencies: particles.js, AOS, jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // small utilities
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 1) Typing effect (robust, adjustable)
+    (function typingAnim(){
+      const el = document.getElementById('typing');
+      const texts = ["Senior Full Stack Developer", "Laravel • React • Node.js", "Cloud Architect • Team Lead"];
+      let ti = 0, ci = 0, forward = true;
+      function tick() {
+        const t = texts[ti];
+        el.textContent = t.slice(0, ci);
+        if(forward) {
+          if(ci < t.length) { ci++; setTimeout(tick, 60); }
+          else { forward=false; setTimeout(tick, 900); }
+        } else {
+          if(ci > 0) { ci--; setTimeout(tick, 30); }
+          else { forward=true; ti = (ti+1) % texts.length; setTimeout(tick, 200); }
+        }
+      }
+      tick();
+    })();
+
+    // 2) Particles background (tuned for subtlety)
+    particlesJS("particles-js", {
+      "particles": {
+        "number": { "value": 40, "density": { "enable": true, "value_area": 800 } },
+        "color": { "value": ["#7b61ff","#24c6dc","#a78bfa"] },
+        "shape": { "type": "circle" },
+        "opacity": { "value": 0.12, "random": false },
+        "size": { "value": 8, "random": true },
+        "line_linked": { "enable": false },
+        "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "straight": false }
+      },
+      "interactivity": {
+        "detect_on": "canvas",
+        "events": { "onhover": { "enable": false }, "onclick": { "enable": false } }
+      },
+      "retina_detect": true
+    });
+
+    // 3) AOS init
+    AOS.init({ once: true, offset: 120, duration: 700 });
+
+    // 4) Animated skill bars when visible
+    function animateSkillBars(){
+      document.querySelectorAll('.bar i').forEach(i=>{
+        const target = i.dataset.width || '80%';
+        const rect = i.getBoundingClientRect();
+        if(rect.top < window.innerHeight - 50){
+          i.style.width = target;
+        }
+      });
+    }
+    window.addEventListener('scroll', animateSkillBars);
+    window.addEventListener('load', animateSkillBars);
+
+    // 5) Send contact (demo only)
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const name = document.getElementById('cfName').value.trim();
+      const email = document.getElementById('cfEmail').value.trim();
+      const msg = document.getElementById('cfMessage').value.trim();
+      if(!name || !email){ alert('Please provide name & email.'); return; }
+      // For demo - simply show success toast
+      alert('Thanks — message captured (demo). Replace alert with real API POST to send.');
+      // reset
+      document.getElementById('contactForm').reset();
+    });
+
+    // 6) Generate & download resume using jsPDF (no backend)
+    document.getElementById('downloadResumeBtn').addEventListener('click', async () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:'pt', format:'a4' });
+      const margin = 48;
+      const maxw = 595 - margin*2;
+      // Header
+      doc.setFillColor(123,97,255);
+      doc.rect(0,0,595,80,'F');
+      doc.setTextColor(255,255,255);
+      doc.setFontSize(24);
+      doc.setFont('helvetica','bold');
+      doc.text('Arindam Roy', margin, 52);
+      doc.setFontSize(11);
+      doc.setFont('helvetica','normal');
+      doc.text('Senior Full Stack Developer — Laravel • React • Node.js • AWS', margin, 72);
+
+      // Body content
+      doc.setTextColor(20,20,30);
+      let y = 110;
+      doc.setFontSize(12);
+      doc.setFont('helvetica','bold');
+      doc.text('Profile', margin, y);
+      doc.setFont('helvetica','normal');
+      y+=16;
+      const profile = 'Senior Full Stack Developer with 10+ years of experience building scalable web applications, APIs, and cloud-native systems. Experienced in team leadership, system design, and delivering production-grade software.';
+      doc.setFontSize(11);
+      doc.text(doc.splitTextToSize(profile, maxw), margin, y);
+      y += 54;
+
+      // Experience block (2 items)
+      doc.setFont('helvetica','bold'); doc.text('Experience', margin, y); y+=16;
+      doc.setFont('helvetica','bold'); doc.text('Senior Web Engineer — Codeclouds IT Solutions', margin, y); doc.setFont('helvetica','normal'); y+=14;
+      doc.setFontSize(11);
+      doc.text('2015 — Present • Lead architecture, scaling & team delivery for multiple enterprise products.', margin, y, {maxWidth: maxw}); y+=36;
+
+      doc.setFont('helvetica','bold'); doc.text('Full Stack Developer — Freelance', margin, y); doc.setFont('helvetica','normal'); y+=14;
+      doc.text('2012 — 2015 • Built custom web applications for startups and agencies.', margin, y, {maxWidth: maxw}); y+=36;
+
+      // Skills
+      doc.setFont('helvetica','bold'); doc.text('Top Skills', margin, y); y+=14;
+      doc.setFont('helvetica','normal'); doc.text('Laravel, PHP, React, Node.js, AWS, Docker, MySQL, Redis, ElasticSearch', margin, y, {maxWidth: maxw}); y+=36;
+
+      // Footer/contact
+      doc.setFontSize(10);
+      doc.setTextColor(100,100,110);
+      doc.text('Contact — arindam@example.com • Kolkata, India', margin, 780);
+
+      doc.save('Arindam_Roy_Resume.pdf');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice To-Do App with Command Log</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      padding: 2rem;
+    }
+    h1 {
+      text-align: center;
+    }
+    #start-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 24px;
+      font-size: 18px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #fff;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    #command-log {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎤 Voice To-Do App</h1>
+<button id="start-btn">Start Listening</button>
+
+<ul id="todo-list"></ul>
+
+<div id="command-log"></div>
+
+<script>
+  const startBtn = document.getElementById('start-btn');
+  const todoList = document.getElementById('todo-list');
+  const commandLog = document.getElementById('command-log');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.lang = 'en-IN';
+  recognition.interimResults = false;
+
+  const numberWords = {
+    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'for': 4,
+    'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10
+  };
+
+  let isListening = false;
+
+  startBtn.addEventListener('click', () => {
+    if (!isListening) {
+      isListening = true;
+      recognition.start();
+      startBtn.innerText = 'Listening... 🎤 Tap to Stop';
+    } else {
+      isListening = false;
+      recognition.stop();
+      startBtn.innerText = 'Start Listening';
+    }
+  });
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript.trim().toLowerCase();
+    logCommand(transcript);
+    handleVoiceCommand(transcript);
+  };
+
+  recognition.onend = () => {
+    if (isListening) recognition.start();
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Speech recognition error:", event.error);
+    isListening = false;
+    startBtn.innerText = 'Start Listening';
+  };
+
+  function speak(text) {
+    const utter = new SpeechSynthesisUtterance(text);
+    // utter.lang = 'en-US';
+    utter.lang = 'en-IN'; // Indian English voice
+    speechSynthesis.speak(utter);
+  }
+
+  function logCommand(cmd) {
+    commandLog.textContent = `🗣️ "${cmd}"`;
+    setTimeout(() => {
+      commandLog.textContent = "";
+    }, 3000);
+  }
+
+  function addTodo(text) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    todoList.appendChild(li);
+  }
+
+  function deleteAllTodos() {
+    todoList.innerHTML = '';
+  }
+
+  function markAllDone() {
+    todoList.querySelectorAll('li').forEach(item => item.classList.add('done'));
+  }
+
+  function deleteTodoByIndex(index) {
+    const items = todoList.querySelectorAll('li');
+    if (index >= 0 && index < items.length) {
+      items[index].remove();
+      return true;
+    }
+    return false;
+  }
+
+  function markDoneByIndex(index) {
+    const items = todoList.querySelectorAll('li');
+    if (index >= 0 && index < items.length) {
+      items[index].classList.add('done');
+      return true;
+    }
+    return false;
+  }
+
+  function wordToNumber(word) {
+    if (!word) return -1;
+    word = word.trim().toLowerCase();
+    if (!isNaN(word)) return parseInt(word);
+    return numberWords[word] ?? -1;
+  }
+
+  function extractNumber(text) {
+    const words = text.split(/\s+/);
+    for (let word of words) {
+      const num = wordToNumber(word);
+      if (num !== -1) return num;
+    }
+    return -1;
+  }
+
+  function handleVoiceCommand(command) {
+    if (/delete all/.test(command)) {
+      deleteAllTodos();
+      speak("All tasks deleted");
+      return;
+    }
+
+    if (/mark all.*done/.test(command)) {
+      markAllDone();
+      speak("All tasks marked as done");
+      return;
+    }
+
+    if (/delete/.test(command)) {
+      const num = extractNumber(command);
+      if (num >= 1) {
+        const success = deleteTodoByIndex(num - 1);
+        speak(success ? `Task ${num} deleted` : `Task ${num} not found`);
+      } else {
+        speak("Please say a valid task number to delete");
+      }
+      return;
+    }
+
+    if (/mark.*done/.test(command)) {
+      const num = extractNumber(command);
+      if (num >= 1) {
+        const success = markDoneByIndex(num - 1);
+        speak(success ? `Task ${num} marked as done` : `Task ${num} not found`);
+      } else {
+        speak("Please say a valid task number to mark done");
+      }
+      return;
+    }
+
+    if (/add/.test(command)) {
+      const task = command.replace(/.*add( task)?/, '').trim();
+      if (task) {
+        addTodo(task);
+        speak(`Task added: ${task}`);
+        return;
+      }
+    }
+
+    // fallback: treat as add
+    addTodo(command);
+    speak(`Task added: ${command}`);
+  }
+</script>
+
+</body>
+</html>

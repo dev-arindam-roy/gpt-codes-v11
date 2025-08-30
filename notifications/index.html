@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notification Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Web Notification Example</h1>
+  <p>Click the button to show a browser notification.</p>
+  <button onclick="showNotification()">Show Notification</button>
+
+  <script>
+    function showNotification() {
+      if (!("Notification" in window)) {
+        alert("This browser does not support desktop notifications.");
+        return;
+      }
+
+      if (Notification.permission === "granted") {
+        new Notification("Hello!", {
+          body: "This is a test notification.",
+          icon: "https://via.placeholder.com/100"
+        });
+        new Notification("Title Here", {
+          body: "This is the body text.",
+          icon: "icon.png",              // Path to icon image
+          badge: "badge.png",            // Small monochrome badge icon (mobile)
+          image: "big-image.png",        // Big image (only in some browsers)
+          vibrate: [200, 100, 200],      // Vibration pattern (mobile only)
+          tag: "unique-id",              // Prevents showing duplicate notifications
+          renotify: true,                // Allow re-alerts if tag is used again
+        });
+      } else if (Notification.permission !== "denied") {
+        Notification.requestPermission().then(permission => {
+          if (permission === "granted") {
+            new Notification("Thanks!", {
+              body: "You have enabled notifications.",
+              icon: "https://via.placeholder.com/100"
+            });
+          } else {
+            alert("Notification permission denied.");
+          }
+        });
+      } else {
+        alert("Notifications are blocked. Please enable them in your browser settings.");
+      }
+    }
+  </script>
+
+</body>
+</html>

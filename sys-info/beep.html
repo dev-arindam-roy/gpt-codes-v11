@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hover Beep Button</title>
+  <style>
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="beepButton">Hover me!</button>
+
+  <script>
+    const beepButton = document.getElementById('beepButton');
+
+    // Create beep sound using Web Audio API
+    function playBeep() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+
+      oscillator.type = 'sine'; // 'square', 'sawtooth', 'triangle'
+      oscillator.frequency.value = 800; // frequency in Hz
+
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      oscillator.start();
+      gainNode.gain.exponentialRampToValueAtTime(
+        0.00001, ctx.currentTime + 0.2 // fade out in 0.2s
+      );
+      oscillator.stop(ctx.currentTime + 0.2);
+    }
+
+    beepButton.addEventListener('mouseenter', playBeep);
+  </script>
+
+</body>
+</html>

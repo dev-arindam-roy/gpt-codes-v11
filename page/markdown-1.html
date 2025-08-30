@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Markdown Viewer</title>
+
+<!-- Gradient background + animations -->
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4b0082, #8a2be2, #ff1493);
+    background-size: 400% 400%;
+    animation: gradientBG 12s ease infinite;
+    color: white;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  @keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+  .container {
+    width: 90%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    backdrop-filter: blur(15px);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  textarea {
+    width: 100%;
+    height: 70vh;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 16px;
+    font-family: monospace;
+    outline: none;
+    resize: none;
+    background: rgba(0,0,0,0.3);
+    color: white;
+  }
+  .preview {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 12px;
+    overflow-y: auto;
+    height: 70vh;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    color: #ffdb58;
+  }
+  pre {
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  code {
+    color: #90ee90;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  table, th, td {
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div>
+    <h2>Markdown Editor</h2>
+    <textarea id="editor" placeholder="Type markdown here..."># Welcome
+**Modern Markdown Viewer**  
+- Live Preview  
+- Gradient Theme  
+- Animations</textarea>
+  </div>
+  <div>
+    <h2>Preview</h2>
+    <div id="preview" class="preview"></div>
+  </div>
+</div>
+
+<!-- Markdown Parser (Marked.js) -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<!-- Syntax Highlighting -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.css">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.js"></script>
+
+<script>
+  const editor = document.getElementById("editor");
+  const preview = document.getElementById("preview");
+
+  // Configure Marked.js
+  marked.setOptions({
+    breaks: true,
+    highlight: function (code, lang) {
+      return hljs.highlightAuto(code).value;
+    }
+  });
+
+  // Update Preview
+  function updatePreview() {
+    preview.innerHTML = marked.parse(editor.value);
+  }
+
+  editor.addEventListener("input", updatePreview);
+
+  // Initial render
+  updatePreview();
+</script>
+
+</body>
+</html>

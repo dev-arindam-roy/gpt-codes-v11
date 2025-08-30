@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Arindam Roy — Senior Full Stack Developer</title>
+
+  <style>
+    /* -------------------------
+       Base / layout
+       ------------------------- */
+    :root{
+      --bg:#0b1020;
+      --card:#ffffff;
+      --muted:#9aa4b2;
+      --accent1:#7b61ff;
+      --accent2:#24c6dc;
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.09);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: #e6eef6;
+      background: var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{max-width:1200px;margin:40px auto;padding:24px;position:relative;z-index:2}
+
+    /* -------------------------
+       Canvas full-screen behind UI
+       ------------------------- */
+    canvas#bgCanvas{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:0;
+      display:block;
+    }
+
+    /* -------------------------
+       Header / Hero
+       ------------------------- */
+    header.topbar{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 24px;border-radius:12px;
+      backdrop-filter: blur(6px);
+      position:fixed;left:50%;transform:translateX(-50%);top:18px;z-index:3;
+      width:calc(100% - 48px);max-width:1200px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow:0 8px 30px rgba(2,6,23,0.6);
+    }
+    .brand{font-weight:800;letter-spacing:0.2px}
+    .nav{display:flex;gap:12px}
+    .nav a{padding:8px 12px;border-radius:8px;font-weight:600;color:var(--muted);text-decoration:none}
+    .nav a:hover{color:#fff;background:linear-gradient(90deg,var(--accent1),var(--accent2));background-clip:text}
+
+    /* Hero panel */
+    .hero{
+      margin-top:100px;
+      display:flex;gap:28px;align-items:center;justify-content:space-between;
+    }
+    .hero-left{flex:1;min-width:280px}
+    h1{
+      font-size: clamp(28px, 5vw, 44px);
+      margin:0;
+      font-weight:900;
+      line-height:1;
+      background: linear-gradient(90deg,var(--accent1),var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .subtitle{color:var(--muted);margin-top:8px;font-weight:600}
+    .typing{display:inline-block;color:#fff;font-weight:700;border-right:2px solid rgba(255,255,255,0.12);padding-right:6px}
+
+    .hero-ctas{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      padding:10px 14px;border-radius:12px;border:none;font-weight:800;cursor:pointer;
+      box-shadow:0 10px 26px rgba(8,12,20,0.35);
+    }
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* Hero right card */
+    .hero-card{width:360px;padding:18px;border-radius:16px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.04);backdrop-filter:blur(6px)}
+    .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:72px;height:72px;border-radius:14px;background:linear-gradient(90deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:20px}
+    .pmeta{color:var(--muted);font-size:13px}
+
+    /* -------------------------
+       Sections
+       ------------------------- */
+    section.panel{margin-top:28px;padding:20px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04)}
+    section h2{margin:0 0 12px;font-size:18px;color:#fff}
+
+    /* Projects grid */
+    .projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .project-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;
+      transition:transform .22s cubic-bezier(.2,.9,.3,1), box-shadow .22s;
+    }
+    .project-card:hover{transform:translateY(-10px);box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+    .proj-thumb{height:140px;border-radius:8px;background:#101623;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin-bottom:12px;overflow:hidden}
+    .proj-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .proj-title{font-weight:800;margin-bottom:6px}
+    .proj-desc{color:var(--muted);font-size:13px;min-height:36px}
+    .proj-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700;font-size:12px;color:var(--muted)}
+
+    /* Modal */
+    .modal {
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.8);z-index:10;padding:24px;
+    }
+    .modal.open{display:flex}
+    .modal-panel{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 40px 120px rgba(1,6,16,0.8)}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .modal-title{font-weight:900}
+    .close-btn{background:transparent;border:0;color:var(--muted);font-weight:800;cursor:pointer;font-size:18px}
+
+    .carousel{
+      margin-top:12px;border-radius:10px;overflow:hidden;background:#08101a;height:420px;display:flex;align-items:center;justify-content:center;position:relative;
+    }
+    .carousel img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+    .carousel .nav{position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;padding:0 8px}
+    .carousel .nav button{background:rgba(0,0,0,0.45);border:0;color:#fff;padding:10px;border-radius:10px;cursor:pointer}
+
+    .modal-body{display:grid;grid-template-columns:1fr 320px;gap:14px;margin-top:12px}
+    .meta{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px}
+    .meta .muted{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .meta .btn{width:100%;display:inline-block;text-align:center;margin-top:8px}
+
+    /* small responsive */
+    @media (max-width:1000px){
+      .projects-grid{grid-template-columns:repeat(2,1fr)}
+      .modal-body{grid-template-columns:1fr}
+      .hero{flex-direction:column;gap:14px}
+      .hero-card{width:100%}
+    }
+    @media (max-width:640px){
+      .projects-grid{grid-template-columns:1fr}
+      .carousel{height:260px}
+      .hero{margin-top:86px}
+    }
+
+    footer{text-align:center;color:var(--muted);margin-top:28px;font-size:13px}
+  </style>
+</head>
+<body>
+
+  <!-- WebGL background canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Main content wrapper -->
+  <div class="wrap">
+
+    <!-- top nav -->
+    <header class="topbar" role="banner">
+      <div class="brand">Arindam Roy</div>
+      <nav class="nav">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <!-- hero -->
+    <div class="hero" id="home">
+      <div class="hero-left">
+        <h1>Arindam Roy</h1>
+        <div class="subtitle">Senior Full Stack Developer • <span class="typing" id="typing"></span></div>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" id="downloadResume">Download Resume</button>
+          <a class="btn btn-ghost" href="#contact">Let's talk</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-hidden="false">
+        <div class="profile">
+          <div class="avatar">AR</div>
+          <div>
+            <div style="font-weight:900">Arindam Roy</div>
+            <div class="pmeta">Senior Web Engineer • Cloud Architect • Team Lead</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="pmeta" style="font-weight:800">Core</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <div class="tag">Architecture</div>
+            <div class="tag">API Design</div>
+            <div class="tag">DevOps</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="panel" id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <p style="color:var(--muted);margin-top:8px">
+        Senior Full Stack Developer with 10+ years building scalable web applications using Laravel, React, Node.js, C#, and cloud platforms like AWS.
+        I design systems that are maintainable, fast, and secure — and lead teams to deliver product-focused engineering.
+      </p>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="panel" id="projects" aria-labelledby="projects-h">
+      <h2 id="projects-h">Projects</h2>
+
+      <div class="projects-grid" id="projectsGrid">
+        <!-- Cards inserted by JS -->
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="panel" id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Contact</h2>
+      <p class="muted">Email: arindam@example.com • LinkedIn: linkedin.com/in/arindam • GitHub: github.com/arindamroy</p>
+    </section>
+
+    <footer>© <span id="year"></span> Arindam Roy — Portfolio</footer>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-panel" role="document">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Project</div>
+        <button class="close-btn" id="closeModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <div class="carousel" id="carousel">
+            <div class="nav">
+              <button id="prevSlide" aria-label="Previous">◀</button>
+              <button id="nextSlide" aria-label="Next">▶</button>
+            </div>
+            <img id="carouselImage" src="" alt="Project screenshot">
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" id="carouselThumbs">
+            <!-- thumbnails -->
+          </div>
+        </div>
+
+        <aside class="meta">
+          <div class="muted">Overview</div>
+          <div id="modalDesc" style="margin-top:8px;color:#fff;line-height:1.45"></div>
+
+          <div class="muted" style="margin-top:12px">Tech</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="modalTags"></div>
+
+          <div style="margin-top:14px">
+            <a id="githubBtn" class="btn btn-primary" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+            <a id="liveBtn" class="btn btn-ghost" style="margin-left:8px" target="_blank" rel="noopener noreferrer">Open Live</a>
+          </div>
+
+          <div style="margin-top:14px;color:var(--muted);font-size:13px">
+            <div id="modalMeta"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+  /************************************************************************
+   * 3D shader-based wave background (Three.js)
+   * - draws to canvas#bgCanvas which sits behind UI.
+   * - uses simple vertex displacement (sine waves) and fragment color gradient.
+   ************************************************************************/
+  (function setupThree(){
+    const canvas = document.getElementById('bgCanvas');
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({canvas: canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(window.devicePixelRatio || 1);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    // Scene + Camera
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 10, 28);
+    camera.lookAt(0,0,0);
+
+    // Plane geometry
+    const seg = 160; // more segments -> smoother wave but heavier
+    const geometry = new THREE.PlaneGeometry(50, 30, seg, seg);
+
+    // Shader material
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uColor1: { value: new THREE.Color(0x7b61ff) },
+        uColor2: { value: new THREE.Color(0x24c6dc) },
+        uOpacity: { value: 0.85 },
+        uMouse: { value: new THREE.Vector2(0,0) }
+      },
+      vertexShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vWave;
+        void main(){
+          vUv = uv;
+          vec3 pos = position;
+          float freq = 1.6;
+          float amp = 0.9;
+          // layered sine waves
+          float wave1 = sin((pos.x * 0.6 + uTime * 1.2) * freq) * amp;
+          float wave2 = sin((pos.y * 0.8 + uTime * 0.8) * (freq*1.2)) * amp * 0.6;
+          float wave3 = sin((pos.x * 0.4 + pos.y * 0.3 + uTime * 0.5) * (freq*0.9)) * amp * 0.4;
+          float displacement = wave1 + wave2 + wave3;
+          pos.z += displacement;
+          vWave = displacement;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor1;
+        uniform vec3 uColor2;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        varying float vWave;
+        void main(){
+          // gradient base color
+          vec3 col = mix(uColor1, uColor2, smoothstep(0.0, 1.0, vUv.x));
+          // highlight on wave peaks
+          float h = smoothstep(0.4, 0.9, vWave * 0.7 + 0.5);
+          col += h * 0.18;
+          gl_FragColor = vec4(col, uOpacity * 1.0);
+        }
+      `,
+      transparent: true,
+      depthTest: false
+    });
+
+    const plane = new THREE.Mesh(geometry, material);
+    plane.rotation.x = -Math.PI * 0.45;
+    plane.position.y = -4;
+    scene.add(plane);
+
+    // subtle ambient lights (helps with future possible lambert materials)
+    const amb = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(amb);
+
+    // mouse parallax: change camera position a little
+    let mouse = {x:0,y:0};
+    window.addEventListener('mousemove', (e)=>{
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      mouse.x = nx;
+      mouse.y = ny;
+    });
+
+    // animate
+    const clock = new THREE.Clock();
+    function render(){
+      const t = clock.getElapsedTime();
+      material.uniforms.uTime.value = t;
+      // subtle camera parallax toward mouse
+      camera.position.x += (mouse.x * 4 - camera.position.x) * 0.05;
+      camera.position.y += (-mouse.y * 2 + 6 - camera.position.y) * 0.05;
+      camera.lookAt(0,0,0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(render);
+    }
+    render();
+
+    // handle resize
+    window.addEventListener('resize', ()=>{
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  })();
+
+  /************************************************************************
+   * Projects & modal UI
+   ************************************************************************/
+  const projects = [
+    {
+      id: 'p-crm',
+      title: 'AI-Powered CRM',
+      short: 'Laravel CRM with analytics & workflows',
+      desc: 'Full-featured CRM built with Laravel. Includes agentic workflows, analytics dashboard, roles & permissions, and integrations (payment, email, webhooks).',
+      tags: ['Laravel','MySQL','Redis','Vue'],
+      screenshots: [
+        'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=4f6fcf1b14c87da9b7b3c8d0b92c3c69',
+        'https://images.unsplash.com/photo-1508385082359-f2f5c6a2a6f6?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=bdc9b2f2f2f22d79c2a8f0d5c7b5198f'
+      ],
+      github: 'https://github.com/example/crm',
+      live: '#'
+    },
+    {
+      id: 'p-analytics',
+      title: 'Analytics Dashboard',
+      short: 'Realtime analytics platform',
+      desc: 'WebSocket-driven analytics UI with real-time charts, drill-downs, and predictive models. Backend services for ETL & stream processing.',
+      tags: ['React','Node.js','WebSocket','Postgres'],
+      screenshots: [
+        'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=c7c6bb2b7f0f9a3a6f6e7b0ae3b6d0c9',
+        'https://images.unsplash.com/photo-1542834369-f10ebf06d3cb?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=4d1b4de9a7a2c83d1c1f4c1bd5c7e7a9'
+      ],
+      github: 'https://github.com/example/analytics',
+      live: '#'
+    },
+    {
+      id: 'p-chat',
+      title: 'Chatbot Platform',
+      short: 'Conversational AI & NLU',
+      desc: 'Multichannel chatbot platform with NLU, intent routing, and knowledge base search. Supports integrations and analytics.',
+      tags: ['Node.js','LangChain','Docker'],
+      screenshots: [
+        'https://images.unsplash.com/photo-1555617117-08b3f7a2a4b8?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e1bb3a0b0f1f3a6e6a4c3b2b1a0c9d6',
+        'https://images.unsplash.com/photo-1531497865143-4f8b9b3e7c32?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=0b3c4d5f6e7a8b9c1d2e3f4a5b6c7d8e'
+      ],
+      github: 'https://github.com/example/chatbot',
+      live: '#'
+    }
+  ];
+
+  // render project cards
+  (function renderProjectCards(){
+    const grid = document.getElementById('projectsGrid');
+    projects.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      card.dataset.id = p.id;
+      card.innerHTML = `
+        <div class="proj-thumb"><img src="${p.screenshots[0]}" alt="${p.title}"></div>
+        <div class="proj-title">${p.title}</div>
+        <div class="proj-desc">${p.short}</div>
+        <div class="proj-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      `;
+      card.addEventListener('click', ()=> openProjectModal(p.id));
+      grid.appendChild(card);
+    });
+  })();
+
+  // modal logic
+  const modal = document.getElementById('projectModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalTags = document.getElementById('modalTags');
+  const githubBtn = document.getElementById('githubBtn');
+  const liveBtn = document.getElementById('liveBtn');
+  const modalMeta = document.getElementById('modalMeta');
+  const carouselImg = document.getElementById('carouselImage');
+  const thumbs = document.getElementById('carouselThumbs');
+  let currentProject = null;
+  let currentSlide = 0;
+
+  function openProjectModal(id){
+    const p = projects.find(x => x.id === id);
+    if(!p) return;
+    currentProject = p;
+    currentSlide = 0;
+    modalTitle.textContent = p.title;
+    modalDesc.textContent = p.desc;
+    modalTags.innerHTML = p.tags.map(t=>`<div class="tag">${t}</div>`).join('');
+    githubBtn.href = p.github || '#';
+    liveBtn.href = p.live || '#';
+    modalMeta.textContent = `Screenshots: ${p.screenshots.length} • Tags: ${p.tags.join(', ')}`;
+    // set carousel image + thumbs
+    carouselImg.src = p.screenshots[currentSlide];
+    thumbs.innerHTML = p.screenshots.map((s, idx)=>`<img src="${s}" data-idx="${idx}" style="width:64px;height:40px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:${idx===currentSlide?1:0.6};border:2px solid rgba(255,255,255,0.03);">`).join('');
+    // event for thumbnails
+    thumbs.querySelectorAll('img').forEach(img => {
+      img.addEventListener('click', e=>{
+        const idx = Number(e.target.dataset.idx);
+        goToSlide(idx);
+      });
+    });
+    // show modal
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    // trap focus? (omitted for brevity)
+  }
+
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  function closeModal(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+  }
+
+  // Carousel controls
+  document.getElementById('prevSlide').addEventListener('click', ()=> {
+    if(!currentProject) return;
+    let next = (currentSlide - 1 + currentProject.screenshots.length) % currentProject.screenshots.length;
+    goToSlide(next);
+  });
+  document.getElementById('nextSlide').addEventListener('click', ()=> {
+    if(!currentProject) return;
+    let next = (currentSlide + 1) % currentProject.screenshots.length;
+    goToSlide(next);
+  });
+  function goToSlide(idx){
+    if(!currentProject) return;
+    currentSlide = idx;
+    carouselImg.src = currentProject.screenshots[currentSlide];
+    // update thumbs opacity
+    thumbs.querySelectorAll('img').forEach((t,i)=> t.style.opacity = i===currentSlide? '1' : '0.6');
+  }
+
+  // keyboard support
+  window.addEventListener('keydown', (e) => {
+    if(modal.classList.contains('open')){
+      if(e.key === 'ArrowRight') document.getElementById('nextSlide').click();
+      if(e.key === 'ArrowLeft') document.getElementById('prevSlide').click();
+      if(e.key === 'Escape') closeModal();
+    }
+  });
+
+  // small UI extras
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // typing effect
+  (function typing(){
+    const el = document.getElementById('typing');
+    const phrases = ['Senior Full Stack Developer', 'Laravel • React • Node.js', 'Cloud Architect • Team Lead'];
+    let pi=0, ci=0, forward=true;
+    function tick(){
+      const t = phrases[pi];
+      el.textContent = t.slice(0,ci);
+      if(forward){
+        if(ci < t.length){ ci++; setTimeout(tick, 50); }
+        else { forward=false; setTimeout(tick, 900); }
+      } else {
+        if(ci > 0){ ci--; setTimeout(tick, 30); }
+        else { forward=true; pi=(pi+1)%phrases.length; setTimeout(tick,200); }
+      }
+    }
+    tick();
+  })();
+
+  // download dummy resume (client-side PDF)
+  document.getElementById('downloadResume').addEventListener('click', ()=>{
+    const title = 'Arindam_Roy_Resume.pdf';
+    // simple client-side PDF using browser print via a new window (lightweight approach)
+    const content = `
+      <div style="font-family:Arial;margin:40px;color:#111">
+        <h1>Arindam Roy</h1>
+        <p>Senior Full Stack Developer — Laravel, React, Node.js, Cloud Architect</p>
+        <h3>Experience</h3>
+        <p>Senior Web Engineer — Codeclouds IT Solutions (2015 — Present)</p>
+        <h3>Contact</h3>
+        <p>arindam@example.com</p>
+      </div>
+    `;
+    const w = window.open('', '_blank');
+    w.document.write(content);
+    w.document.close();
+    w.print();
+  });
+  </script>
+</body>
+</html>

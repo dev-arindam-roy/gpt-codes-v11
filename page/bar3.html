@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smooth Bar Chart Race</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+    padding: 20px;
+  }
+  .chart {
+    width: 600px;
+    margin: auto;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    margin: 5px 0;
+    transition: all 0.5s ease; /* smooth vertical reordering */
+  }
+  .label {
+    width: 120px;
+    text-align: right;
+    margin-right: 10px;
+  }
+  .value {
+    width: 50px;
+    margin-left: 10px;
+    text-align: left;
+  }
+  .bar-fill {
+    height: 25px;
+    background: linear-gradient(90deg, #4CAF50, #81C784);
+    transition: width 1s ease; /* smooth bar width growth */
+  }
+</style>
+</head>
+<body>
+
+<h2>Smooth Bar Chart Race</h2>
+<div class="chart" id="chart"></div>
+
+<script>
+const dataByYear = {
+  2010: { India: 1200, China: 1340, USA: 310, Brazil: 195 },
+  2012: { India: 1250, China: 1350, USA: 320, Brazil: 200 },
+  2014: { India: 1300, China: 1360, USA: 325, Brazil: 205 },
+  2016: { India: 1350, China: 1370, USA: 330, Brazil: 210 },
+  2018: { India: 1400, China: 1380, USA: 335, Brazil: 215 },
+  2020: { India: 1450, China: 1390, USA: 340, Brazil: 220 }
+};
+
+const chart = document.getElementById('chart');
+let bars = [];
+
+function createBars(initialData) {
+  chart.innerHTML = '';
+  Object.entries(initialData).forEach(([country, value]) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.dataset.country = country;
+
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = country;
+
+    const barFill = document.createElement('div');
+    barFill.className = 'bar-fill';
+    barFill.style.width = value / 15 + 'px'; // scale
+
+    const valueLabel = document.createElement('div');
+    valueLabel.className = 'value';
+    valueLabel.textContent = value;
+
+    bar.appendChild(label);
+    bar.appendChild(barFill);
+    bar.appendChild(valueLabel);
+    chart.appendChild(bar);
+
+    bars.push({ bar, barFill, valueLabel, value });
+  });
+}
+
+function animateYear(yearData) {
+  bars.forEach(b => {
+    const newValue = yearData[b.bar.dataset.country];
+    if (newValue !== undefined) {
+      // Smooth number animation
+      const startValue = b.value;
+      const diff = newValue - startValue;
+      const duration = 1000;
+      const startTime = performance.now();
+      function animateNumber(time) {
+        const progress = Math.min((time - startTime) / duration, 1);
+        const currentValue = Math.floor(startValue + diff * progress);
+        b.valueLabel.textContent = currentValue;
+        b.barFill.style.width = (currentValue / 15) + 'px';
+        if (progress < 1) {
+          requestAnimationFrame(animateNumber);
+        } else {
+          b.value = newValue;
+        }
+      }
+      requestAnimationFrame(animateNumber);
+    }
+  });
+
+  // Smooth reordering
+  bars.sort((a, b) => b.value - a.value);
+  bars.forEach(b => chart.appendChild(b.bar));
+}
+
+function runAnimation() {
+  const years = Object.keys(dataByYear);
+  let i = 0;
+  createBars(dataByYear[years[i]]);
+  setInterval(() => {
+    i++;
+    if (i >= years.length) return;
+    animateYear(dataByYear[years[i]]);
+  }, 1500);
+}
+
+runAnimation();
+</script>
+
+</body>
+</html>

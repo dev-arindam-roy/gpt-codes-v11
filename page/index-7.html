@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🛡️ NeoHack Login Interface</title>
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+    body {
+      background: radial-gradient(ellipse at center, #000 0%, #0f0f1a 100%);
+      color: #0ff;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+    }
+    canvas#matrix {
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 5vh;
+    }
+    .logo {
+      width: 100px;
+      height: 100px;
+      margin-bottom: 30px;
+      background: radial-gradient(#0ff, #00f);
+      border-radius: 50%;
+      animation: rotate3D 6s linear infinite;
+      box-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+    }
+    @keyframes rotate3D {
+      0% { transform: rotateY(0deg) rotateX(0deg); }
+      100% { transform: rotateY(360deg) rotateX(360deg); }
+    }
+
+    .face-scan {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      border: 2px solid #0ff;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      overflow: hidden;
+      background: url('https://i.ibb.co/Br3nLGf/face-scan.png') no-repeat center / cover;
+    }
+    .face-scan::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,255,255,0.3);
+      animation: scan 2s linear infinite;
+    }
+    @keyframes scan {
+      0% { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    .eye-scan {
+      position: relative;
+      width: 160px;
+      height: 30px;
+      border: 2px solid #00f;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .eye-scan::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      top: 0;
+      background: linear-gradient(to right, #00f, #0ff, #00f);
+      animation: eyeLine 1.5s linear infinite;
+    }
+    @keyframes eyeLine {
+      0% { top: 0; }
+      50% { top: 90%; }
+      100% { top: 0; }
+    }
+
+    form {
+      background: rgba(0, 10, 20, 0.7);
+      padding: 20px 30px;
+      border: 2px solid #0ff;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #0ff;
+      width: 300px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid #0ff;
+      color: #0ff;
+      margin-bottom: 15px;
+      font-size: 1rem;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #0ff;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #f0f;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #ff00ff;
+      color: #fff;
+      box-shadow: 0 0 20px #f0f;
+    }
+
+    .status {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 1rem;
+      color: #0ff;
+    }
+  </style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="container">
+  <div class="logo"></div>
+  <div class="face-scan"></div>
+  <div class="eye-scan"></div>
+
+  <form id="loginForm">
+    <input type="text" id="username" placeholder="👤 Agent ID" required />
+    <input type="password" id="password" placeholder="🔐 Access Key" required />
+    <button type="submit">ACCESS SYSTEM</button>
+    <div class="status" id="statusMsg"></div>
+  </form>
+</div>
+
+
+<!-- Sound Effects -->
+  <audio id="typeSound" src="type2.wav"></audio>
+  <audio id="grantedSound" src="type3.wav"></audio>
+  <audio id="hoverSound" src="type4.wav"></audio>
+  <audio id="errorSound" src="type2.wav"></audio>
+
+
+<script>
+  // Matrix Background
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+  canvas.height = window.innerHeight;
+  canvas.width = window.innerWidth;
+  const chars = "1010011100101010101101".split("");
+  const fontSize = 14;
+  const columns = canvas.width / fontSize;
+  const drops = Array(Math.floor(columns)).fill(1);
+
+  function draw() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0ff";
+    ctx.font = fontSize + "px monospace";
+    for (let i = 0; i < drops.length; i++) {
+      const text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 33);
+
+  // Login Logic
+  const form = document.getElementById("loginForm");
+  const statusMsg = document.getElementById("statusMsg");
+  const typeSound = document.getElementById("typeSound");
+  const grantedSound = document.getElementById("grantedSound");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    statusMsg.textContent = "🔍 Authenticating...";
+    typeSound.currentTime = 0;
+    typeSound.play();
+
+    setTimeout(() => {
+      typeSound.pause();
+      typeSound.currentTime = 0;
+      statusMsg.textContent = "✅ Access Granted. Welcome Agent.";
+
+      // Text to Speech
+      if ('speechSynthesis' in window) {
+        const msg = new SpeechSynthesisUtterance("Access Granted. Welcome Agent.");
+        msg.pitch = 1.2;
+        msg.rate = 1;
+        msg.volume = 1;
+        msg.lang = "en-US";
+        window.speechSynthesis.speak(msg);
+      }
+
+      grantedSound.play();
+    }, 2000);
+  });
+</script>
+</body>
+</html>

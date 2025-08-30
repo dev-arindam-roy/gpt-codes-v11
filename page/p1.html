@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arindam Roy | Senior Full Stack Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #ff7e5f;
+        --secondary: #43cea2;
+        --bg: #f5f5f5;
+    }
+    * {
+        margin: 0; padding: 0; box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+    body {
+        background: var(--bg);
+        color: #333;
+        scroll-behavior: smooth;
+    }
+    section {
+        max-width: 1200px;
+        margin: auto;
+        padding: 60px 20px;
+    }
+    h2 {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    /* Hero */
+    header {
+        height: 100vh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center;
+        background: radial-gradient(circle at top left, #fff, #eee);
+        position: relative;
+        overflow: hidden;
+    }
+    header h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        z-index: 2;
+    }
+    header h3 {
+        font-size: 1.5rem;
+        margin-top: 10px;
+        z-index: 2;
+    }
+    .typing {
+        color: var(--primary);
+        font-weight: bold;
+        border-right: 2px solid var(--primary);
+    }
+    /* Floating shapes background */
+    .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        opacity: 0.15;
+        animation: float 10s infinite ease-in-out;
+    }
+    .bg-shape:nth-child(1) { width: 300px; height: 300px; top: 5%; left: 5%; animation-delay: 0s; }
+    .bg-shape:nth-child(2) { width: 200px; height: 200px; bottom: 10%; right: 10%; animation-delay: 3s; }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-30px); }
+    }
+    /* About */
+    .about-content {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: center;
+    }
+    .about-text {
+        flex: 1;
+        min-width: 280px;
+    }
+    .skills {
+        flex: 1;
+        min-width: 280px;
+    }
+    .skill {
+        margin-bottom: 20px;
+    }
+    .skill-title {
+        display: flex; justify-content: space-between; font-weight: 500;
+    }
+    .progress {
+        height: 8px;
+        background: #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        width: 0;
+        transition: width 1s ease;
+    }
+    /* Experience */
+    .timeline {
+        border-left: 3px solid var(--primary);
+        padding-left: 20px;
+    }
+    .timeline-item {
+        margin-bottom: 30px;
+    }
+    .timeline-item h4 {
+        margin-bottom: 5px;
+        color: var(--primary);
+    }
+    /* Projects */
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    .project-card {
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    .project-card:hover {
+        transform: translateY(-5px);
+    }
+    /* Tech stack */
+    .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: center;
+    }
+    .tech-card {
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 15px 20px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+    }
+    /* Contact */
+    .contact-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-width: 500px;
+        margin: auto;
+    }
+    input, textarea {
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        outline: none;
+        background: rgba(255,255,255,0.8);
+        font-size: 1rem;
+    }
+    button {
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    @media(max-width: 768px) {
+        .about-content { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <h1>Arindam Roy</h1>
+    <h3><span class="typing"></span></h3>
+</header>
+
+<section id="about">
+    <h2>About Me</h2>
+    <div class="about-content">
+        <div class="about-text">
+            <p>I'm a Senior Full Stack Developer with 10+ years in building scalable applications using Laravel, React, Node.js, AWS, and DevOps. I specialize in transforming complex business needs into elegant, high-performance solutions.</p>
+        </div>
+        <div class="skills">
+            <div class="skill">
+                <div class="skill-title"><span>Laravel / PHP</span><span>95%</span></div>
+                <div class="progress"><div class="progress-bar" data-progress="95"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-title"><span>React / JavaScript</span><span>90%</span></div>
+                <div class="progress"><div class="progress-bar" data-progress="90"></div></div>
+            </div>
+            <div class="skill">
+                <div class="skill-title"><span>AWS / Cloud</span><span>85%</span></div>
+                <div class="progress"><div class="progress-bar" data-progress="85"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="experience">
+    <h2>Experience</h2>
+    <div class="timeline">
+        <div class="timeline-item">
+            <h4>Senior Web Engineer - Codeclouds IT Solutions</h4>
+            <p>2015 - Present | Lead multiple enterprise-grade projects, managing teams & architecture.</p>
+        </div>
+        <div class="timeline-item">
+            <h4>Full Stack Developer - Freelance</h4>
+            <p>2012 - 2015 | Delivered custom web applications for startups & SMEs worldwide.</p>
+        </div>
+    </div>
+</section>
+
+<section id="projects">
+    <h2>Projects</h2>
+    <div class="projects-grid">
+        <div class="project-card">🚀 AI-Powered CRM</div>
+        <div class="project-card">📊 Analytics Dashboard</div>
+        <div class="project-card">💬 Chatbot Platform</div>
+        <div class="project-card">🛒 E-commerce Platform</div>
+    </div>
+</section>
+
+<section id="tech">
+    <h2>Tech Stack</h2>
+    <div class="tech-stack">
+        <div class="tech-card">Laravel</div>
+        <div class="tech-card">React</div>
+        <div class="tech-card">Node.js</div>
+        <div class="tech-card">AWS</div>
+        <div class="tech-card">MySQL</div>
+        <div class="tech-card">Docker</div>
+    </div>
+</section>
+
+<section id="contact">
+    <h2>Contact Me</h2>
+    <form class="contact-form">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <textarea placeholder="Your Message" rows="4"></textarea>
+        <button type="submit">Send Message</button>
+    </form>
+</section>
+
+<script>
+    // Typing Effect
+    const texts = ["Senior Full Stack Developer", "Laravel & React Expert", "Cloud & DevOps Specialist"];
+    let count = 0, index = 0;
+    function type() {
+        if(count === texts.length) count = 0;
+        let currentText = texts[count];
+        let letter = currentText.slice(0, ++index);
+        document.querySelector('.typing').textContent = letter;
+        if(letter.length === currentText.length) {
+            count++; index = 0;
+            setTimeout(type, 1000);
+        } else setTimeout(type, 100);
+    }
+    type();
+    // Skill bar animation
+    const bars = document.querySelectorAll('.progress-bar');
+    window.addEventListener('scroll', () => {
+        bars.forEach(bar => {
+            const rect = bar.getBoundingClientRect();
+            if(rect.top < window.innerHeight - 50) {
+                bar.style.width = bar.dataset.progress + '%';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

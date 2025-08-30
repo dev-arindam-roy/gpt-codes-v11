@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trello Clone — Local Demo</title>
+  <style>
+    /* --- Basic reset & fonts --- */
+    :root{
+      --bg:#F4F5F7; --card:#fff; --muted:#7a7a7a; --accent:#026aa7;
+      --accent-2:#5aac44; --danger:#e74c3c;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{background:linear-gradient(180deg,#e9eef6 0%, var(--bg) 100%);padding:18px}
+
+    /* --- Top bar --- */
+    .topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .topbar .logo{display:flex;align-items:center;gap:10px}
+    .logo .dot{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#026aa7,#1e90ff);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .board-title{font-size:20px;font-weight:600}
+    .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .top-actions button{background:#fff;border:0;padding:8px 10px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.06);cursor:pointer}
+
+    /* --- Board area --- */
+    .board-wrap{display:flex;gap:12px;align-items:flex-start;overflow:auto;padding-bottom:40px}
+    .list{width:300px;background:rgba(255,255,255,0.85);border-radius:8px;padding:10px;flex-shrink:0;box-shadow:0 6px 18px rgba(13,38,76,0.08)}
+    .list-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+    .list-title{font-weight:700}
+    .list-controls{margin-left:auto;display:flex;gap:6px}
+    .card{background:var(--card);padding:10px;border-radius:6px;margin-bottom:8px;box-shadow:0 1px 0 rgba(9,30,66,0.08);cursor:grab}
+    .card.dragging{opacity:0.6}
+    .add-card{display:flex;gap:8px;margin-top:6px}
+    .add-card input{flex:1;padding:8px;border-radius:6px;border:1px solid rgba(9,30,66,0.08)}
+    .btn{background:var(--accent);color:#fff;border:0;padding:8px 10px;border-radius:6px;cursor:pointer}
+
+    /* --- modal --- */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:18px}
+    .modal{width:960px;max-width:98%;background:#fff;border-radius:10px;padding:16px;box-shadow:0 12px 30px rgba(10,20,40,0.25)}
+    .modal-grid{display:grid;grid-template-columns:1fr 350px;gap:16px}
+    .modal .close{margin-left:auto}
+    .field{margin-bottom:10px}
+    .label-pill{display:inline-block;padding:6px 8px;border-radius:6px;margin-right:6px;font-size:12px}
+
+    /* --- small controls --- */
+    .muted{color:var(--muted);font-size:13px}
+    .controls-row{display:flex;gap:8px;align-items:center}
+    .small{font-size:13px;padding:6px 8px}
+
+    /* --- labels palette --- */
+    .labels-palette{display:flex;gap:8px;flex-wrap:wrap}
+    .label-color{width:34px;height:20px;border-radius:4px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,0.07)}
+
+    /* --- stickers for members --- */
+    .avatar{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .members-row{display:flex;gap:6px;align-items:center}
+
+    /* --- checklist & comments --- */
+    .checklist-item{display:flex;gap:8px;align-items:center;padding:6px;border-radius:6px}
+    .comment{padding:8px;border-radius:6px;background:#fbfbfb;margin-bottom:6px}
+
+    /* --- utilities --- */
+    .muted-2{color:#999;font-size:12px}
+    .ghost{border:2px dashed rgba(0,0,0,0.08);min-height:48px;padding:8px;border-radius:6px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .modal-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><div class="dot">T</div><div class="board-title">My Trello Clone</div></div>
+    <div class="muted">Personal board · Local-only demo (localStorage)</div>
+    <div class="top-actions">
+      <button id="add-list-btn" title="Add list">+ Add List</button>
+      <button id="export-json">Export</button>
+      <button id="import-json">Import</button>
+      <button id="clear-board">Clear</button>
+    </div>
+  </div>
+
+  <div id="board" class="board-wrap"></div>
+
+  <!-- Card details modal -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <input id="card-title-input" style="font-size:18px;font-weight:700;border:0;flex:1" />
+        <button class="close" id="close-modal">Close</button>
+      </div>
+      <div class="modal-grid">
+        <div>
+          <div class="field">
+            <div class="muted-2">Description</div>
+            <textarea id="card-desc" style="width:100%;min-height:80px;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06)"></textarea>
+          </div>
+
+          <div class="field">
+            <div class="muted-2">Checklist</div>
+            <div id="checklists"></div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <input id="new-checklist-title" placeholder="Checklist title" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06)" />
+              <button id="add-checklist" class="small">Add</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="muted-2">Comments</div>
+            <div id="comments"></div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <input id="new-comment" placeholder="Write a comment..." style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06)" />
+              <button id="add-comment" class="small">Comment</button>
+            </div>
+          </div>
+
+        </div>
+        <aside>
+          <div class="field">
+            <div class="muted-2">Members</div>
+            <div id="members-pool" class="members-row" style="margin-top:6px"></div>
+          </div>
+
+          <div class="field">
+            <div class="muted-2">Labels</div>
+            <div id="labels-selected" style="margin:8px 0"></div>
+            <div class="labels-palette" id="labels-palette"></div>
+          </div>
+
+          <div class="field">
+            <div class="muted-2">Due Date</div>
+            <input type="date" id="due-date" style="width:100%;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06)" />
+          </div>
+
+          <div class="field">
+            <div class="muted-2">Attachments</div>
+            <div id="attachments"></div>
+            <input type="file" id="attach-file" />
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="save-card" class="btn">Save</button>
+            <button id="delete-card" class="small">Delete</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* -------------------- Data model -------------------- */
+    const DEFAULT_MEMBERS = [
+      {id:'u1',name:'AR',color:'#FF7A7A'},
+      {id:'u2',name:'MK',color:'#7AC7FF'},
+      {id:'u3',name:'SL',color:'#A3FF7A'}
+    ];
+
+    const DEFAULT_LABELS = [
+      {id:'l1',name:'Bug',color:'#e74c3c'},
+      {id:'l2',name:'Feature',color:'#5aac44'},
+      {id:'l3',name:'UX',color:'#f2d600'},
+      {id:'l4',name:'Chore',color:'#c377e0'}
+    ];
+
+    let state = {
+      lists: [
+        {id: idGen(), title: 'To Do', cards:[]},
+        {id: idGen(), title: 'In Progress', cards:[]},
+        {id: idGen(), title: 'Done', cards:[]}
+      ],
+      members: DEFAULT_MEMBERS,
+      labels: DEFAULT_LABELS
+    };
+
+    /* -------------------- Persistence -------------------- */
+    function save(){ localStorage.setItem('trelloClone', JSON.stringify(state)); }
+    function load(){ const s = localStorage.getItem('trelloClone'); if(s) state = JSON.parse(s); }
+    load(); // load at start
+
+    /* -------------------- Helpers -------------------- */
+    function idGen(prefix='id'){return prefix + Math.random().toString(36).slice(2,9)}
+
+    /* -------------------- Render -------------------- */
+    const boardEl = document.getElementById('board');
+
+    function renderBoard(){
+      boardEl.innerHTML = '';
+      state.lists.forEach(list => boardEl.appendChild(renderList(list)));
+      // add an 'add list' card at end
+      const addList = document.createElement('div');
+      addList.style.minWidth='260px'; addList.style.flexShrink=0;
+      addList.innerHTML = `<div style="padding:12px;border-radius:8px;background:linear-gradient(180deg,#fff,#f7f8fa);box-shadow:0 1px 2px rgba(0,0,0,0.04)">
+        <input id="new-list-title" placeholder="New list title" style="width:100%;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06)" />
+        <div style="display:flex;gap:8px;margin-top:8px"><button id="create-list" class="small">Add List</button></div>
+      </div>`;
+      boardEl.appendChild(addList);
+      document.getElementById('create-list').addEventListener('click', ()=>{
+        const t = document.getElementById('new-list-title').value.trim(); if(!t) return alert('Enter title');
+        state.lists.push({id:idGen('list'),title:t,cards:[]}); save(); renderBoard();
+      });
+
+      attachListDnD();
+    }
+
+    function renderList(list){
+      const wrap = document.createElement('div'); wrap.className='list'; wrap.dataset.id=list.id;
+      const header = document.createElement('div'); header.className='list-header';
+      header.innerHTML = `<div class="list-title" contenteditable="true">${escapeHtml(list.title)}</div>`;
+      const controls = document.createElement('div'); controls.className='list-controls';
+      controls.innerHTML = `<button class="small" data-action="add">+ Card</button><button class="small" data-action="clear">Clear</button><button class="small" data-action="del">Delete</button>`;
+      header.appendChild(controls); wrap.appendChild(header);
+
+      const listBody = document.createElement('div'); listBody.className='task-list'; listBody.dataset.id=list.id;
+      listBody.style.minHeight = '40px';
+      list.cards.forEach(card=> listBody.appendChild(renderCard(card, list.id)));
+      wrap.appendChild(listBody);
+
+      // add quick add
+      const add = document.createElement('div'); add.className='add-card';
+      add.innerHTML = `<input placeholder="Add a card..."/><button class="small">Add</button>`;
+      wrap.appendChild(add);
+
+      // events
+      controls.addEventListener('click', (e)=>{
+        const action = e.target.dataset.action;
+        if(action==='add') add.querySelector('input').focus();
+        if(action==='clear'){ if(confirm('Clear all cards in this list?')){ list.cards=[]; save(); renderBoard(); } }
+        if(action==='del'){ if(confirm('Delete this list?')){ state.lists = state.lists.filter(l=>l.id!==list.id); save(); renderBoard(); } }
+      });
+
+      add.querySelector('button').addEventListener('click', ()=>{
+        const val = add.querySelector('input').value.trim(); if(!val) return;
+        const card = {id:idGen('card'),title:val,desc:'',members:[],labels:[],checklists:[],comments:[],due:null,attachments:[]};
+        list.cards.push(card); save(); renderBoard();
+      });
+
+      // inline title edit
+      header.querySelector('.list-title').addEventListener('blur', (e)=>{ list.title = e.target.textContent.trim()||'Untitled'; save(); renderBoard(); });
+
+      return wrap;
+    }
+
+    function renderCard(card, listId){
+      const el = document.createElement('div'); el.className='card'; el.draggable = true; el.dataset.cardId = card.id; el.dataset.listId=listId;
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:6px;align-items:center">
+        ${renderLabelsInline(card.labels)}
+        <div>${escapeHtml(card.title)}</div>
+      </div><div class="muted-2">...</div></div>`;
+
+      el.addEventListener('dblclick', ()=>openCardModal(card.id, listId));
+      el.addEventListener('click', (e)=>{ if(e.detail===1) setTimeout(()=>{},200); });
+
+      // drag handlers
+      el.addEventListener('dragstart', dragStart);
+      el.addEventListener('dragend', dragEnd);
+      return el;
+    }
+
+    function renderLabelsInline(labelIds){
+      if(!labelIds || labelIds.length===0) return '';
+      return labelIds.map(id=>{ const l = state.labels.find(x=>x.id===id); return l?`<span class="label-pill" style="background:${l.color};color:white;font-size:11px">${escapeHtml(l.name)}</span>`:'' }).join(' ');
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    /* -------------------- Drag & Drop -------------------- */
+    let draggingCard = null;
+    function attachListDnD(){
+      document.querySelectorAll('.task-list').forEach(listEl=>{
+        listEl.addEventListener('dragover', (ev)=>{ ev.preventDefault(); listEl.classList.add('ghost'); });
+        listEl.addEventListener('dragleave', ()=>{ listEl.classList.remove('ghost'); });
+        listEl.addEventListener('drop', (ev)=>{
+          ev.preventDefault(); listEl.classList.remove('ghost');
+          const targetListId = listEl.dataset.id;
+          if(!draggingCard) return;
+          const {cardId, fromListId} = draggingCard;
+          if(fromListId===targetListId) return; // simple move
+          const fromList = state.lists.find(l=>l.id===fromListId);
+          const cardIdx = fromList.cards.findIndex(c=>c.id===cardId);
+          const cardObj = fromList.cards.splice(cardIdx,1)[0];
+          const toList = state.lists.find(l=>l.id===targetListId);
+          toList.cards.push(cardObj);
+          save(); renderBoard();
+        });
+      });
+
+      document.querySelectorAll('.list .card').forEach(cardEl=>{
+        // set handlers already in renderCard
+      });
+    }
+
+    function dragStart(e){
+      e.dataTransfer.setData('text/plain', e.target.dataset.cardId);
+      draggingCard = {cardId: e.target.dataset.cardId, fromListId: e.target.dataset.listId};
+      e.target.classList.add('dragging');
+    }
+    function dragEnd(e){ e.target.classList.remove('dragging'); draggingCard = null; }
+
+    /* -------------------- Modal (card details) -------------------- */
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    let activeCard = null; // {listId, cardId}
+
+    function openCardModal(cardId, listId){
+      activeCard = {cardId, listId};
+      const card = getCard(cardId, listId);
+      if(!card) return; // safety
+      document.getElementById('card-title-input').value = card.title;
+      document.getElementById('card-desc').value = card.desc || '';
+      renderChecklists(card);
+      renderComments(card);
+      renderMembersPool(card);
+      renderLabelsPalette(card);
+      renderAttachments(card);
+      document.getElementById('due-date').value = card.due || '';
+      modalBackdrop.style.display='flex';
+    }
+
+    document.getElementById('close-modal').addEventListener('click', ()=>{ modalBackdrop.style.display='none'; activeCard=null; });
+
+    function getCard(cardId, listId){ const list = state.lists.find(l=>l.id===listId); if(!list) return null; return list.cards.find(c=>c.id===cardId); }
+
+    /* save */
+    document.getElementById('save-card').addEventListener('click', ()=>{
+      if(!activeCard) return;
+      const card = getCard(activeCard.cardId, activeCard.listId);
+      card.title = document.getElementById('card-title-input').value.trim() || 'Untitled';
+      card.desc = document.getElementById('card-desc').value;
+      card.due = document.getElementById('due-date').value || null;
+      save(); renderBoard(); modalBackdrop.style.display='none'; activeCard=null;
+    });
+
+    document.getElementById('delete-card').addEventListener('click', ()=>{
+      if(!activeCard) return;
+      if(!confirm('Delete this card?')) return;
+      const list = state.lists.find(l=>l.id===activeCard.listId);
+      list.cards = list.cards.filter(c=>c.id!==activeCard.cardId);
+      save(); renderBoard(); modalBackdrop.style.display='none'; activeCard=null;
+    });
+
+    /* -------------------- Checklists -------------------- */
+    document.getElementById('add-checklist').addEventListener('click', ()=>{
+      if(!activeCard) return;
+      const title = document.getElementById('new-checklist-title').value.trim(); if(!title) return;
+      const card = getCard(activeCard.cardId, activeCard.listId);
+      card.checklists.push({id:idGen('chk'),title,items:[]});
+      document.getElementById('new-checklist-title').value=''; save(); renderChecklists(card);
+    });
+
+    function renderChecklists(card){
+      const container = document.getElementById('checklists'); container.innerHTML='';
+      card.checklists.forEach(chk=>{
+        const el = document.createElement('div'); el.style.border='1px solid #f0f0f0'; el.style.padding='8px'; el.style.borderRadius='6px'; el.style.marginBottom='8px';
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeHtml(chk.title)}</strong><button class="small">Add Item</button></div>`;
+        const itemsWrap = document.createElement('div'); itemsWrap.style.marginTop='8px';
+        chk.items.forEach((it, idx)=>{
+          const itEl = document.createElement('div'); itEl.className='checklist-item';
+          itEl.innerHTML = `<input type=checkbox ${it.done?'checked':''}/> <div style="flex:1">${escapeHtml(it.text)}</div> <button class="small">Del</button>`;
+          itEl.querySelector('input').addEventListener('change', (e)=>{ it.done = e.target.checked; save(); renderChecklists(card); });
+          itEl.querySelector('button').addEventListener('click', ()=>{ chk.items.splice(idx,1); save(); renderChecklists(card); });
+          itemsWrap.appendChild(itEl);
+        });
+        el.appendChild(itemsWrap);
+        el.querySelector('button').addEventListener('click', ()=>{ const t = prompt('Item text'); if(t){ chk.items.push({text:t,done:false}); save(); renderChecklists(card); } });
+        container.appendChild(el);
+      });
+    }
+
+    /* -------------------- Comments -------------------- */
+    document.getElementById('add-comment').addEventListener('click', ()=>{
+      if(!activeCard) return;
+      const txt = document.getElementById('new-comment').value.trim(); if(!txt) return;
+      const card = getCard(activeCard.cardId, activeCard.listId);
+      card.comments.unshift({id:idGen('cm'),text:txt,at:new Date().toISOString()});
+      document.getElementById('new-comment').value=''; save(); renderComments(card);
+    });
+
+    function renderComments(card){ const c = document.getElementById('comments'); c.innerHTML=''; card.comments.forEach(cm=>{ const el = document.createElement('div'); el.className='comment'; el.innerHTML = `<div style="font-size:13px;color:#333;margin-bottom:6px">${escapeHtml(cm.text)}</div><div class="muted-2">${new Date(cm.at).toLocaleString()}</div>`; c.appendChild(el);} ); }
+
+    /* -------------------- Members -------------------- */
+    function renderMembersPool(card){ const pool = document.getElementById('members-pool'); pool.innerHTML=''; state.members.forEach(m=>{ const el = document.createElement('div'); el.className='avatar'; el.style.background=m.color; el.textContent=m.name; el.title=m.name; el.style.cursor='pointer';
+      if(card.members.includes(m.id)) el.style.outline='3px solid rgba(0,0,0,0.06)';
+      el.addEventListener('click', ()=>{ const idx = card.members.indexOf(m.id); if(idx>-1) card.members.splice(idx,1); else card.members.push(m.id); save(); renderMembersPool(card); renderBoard(); }); pool.appendChild(el);} ); }
+
+    /* -------------------- Labels -------------------- */
+    function renderLabelsPalette(card){ const pal = document.getElementById('labels-palette'); pal.innerHTML=''; state.labels.forEach(l=>{ const el = document.createElement('div'); el.className='label-color'; el.style.background = l.color; el.title = l.name; el.addEventListener('click', ()=>{ const idx = card.labels.indexOf(l.id); if(idx>-1) card.labels.splice(idx,1); else card.labels.push(l.id); save(); renderLabelsPalette(card); renderBoard(); }); pal.appendChild(el); });
+      const sel = document.getElementById('labels-selected'); sel.innerHTML = card.labels.map(id=>{ const ll = state.labels.find(x=>x.id===id); return ll?`<span class="label-pill" style="background:${ll.color};color:white">${escapeHtml(ll.name)}</span>`:'' }).join(' ');
+    }
+
+    /* -------------------- Attachments -------------------- */
+    document.getElementById('attach-file').addEventListener('change', (e)=>{
+      if(!activeCard) return; const f = e.target.files[0]; if(!f) return; const reader = new FileReader(); reader.onload = ()=>{ const card = getCard(activeCard.cardId, activeCard.listId); card.attachments.unshift({id:idGen('at'),name:f.name,data:reader.result}); save(); renderAttachments(card); }; reader.readAsDataURL(f);
+    });
+
+    function renderAttachments(card){ const a = document.getElementById('attachments'); a.innerHTML=''; card.attachments.forEach(at=>{ const el = document.createElement('div'); el.style.display='flex'; el.style.gap='8px'; el.style.alignItems='center'; el.style.marginBottom='8px'; el.innerHTML = `<div style="width:48px;height:32px;background:#fafafa;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px">File</div><div style="flex:1">${escapeHtml(at.name)}</div><button class="small">View</button>`; el.querySelector('button').addEventListener('click', ()=>{ const w = window.open(); w.document.write(`<img src="${at.data}" style="max-width:100%">`); }); a.appendChild(el); }); }
+
+    /* -------------------- top controls (export/import/clear) -------------------- */
+    document.getElementById('export-json').addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2); const blob = new Blob([data], {type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'board.json'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('import-json').addEventListener('click', ()=>{
+      const input = document.createElement('input'); input.type='file'; input.accept='application/json'; input.onchange = ()=>{ const f = input.files[0]; if(!f) return; const r = new FileReader(); r.onload = ()=>{ try{ state = JSON.parse(r.result); save(); renderBoard(); alert('Imported'); }catch(e){ alert('Invalid JSON'); } }; r.readAsText(f); }; input.click();
+    });
+    document.getElementById('clear-board').addEventListener('click', ()=>{ if(!confirm('Clear board (this cannot be undone) ?')) return; state = {lists:[], members:DEFAULT_MEMBERS, labels:DEFAULT_LABELS}; save(); renderBoard(); });
+
+    /* -------------------- init -------------------- */
+    renderBoard();
+
+    // keyboard shortcut: n = new list
+    document.addEventListener('keydown', (e)=>{ if(e.key==='n'){ document.getElementById('new-list-title')?.focus(); } });
+
+    /* -------------------- finish -------------------- */
+    // This demo implements:
+    // - Lists (add, rename, delete, clear)
+    // - Cards (add, drag between lists, open details)
+    // - Card details modal with: description, checklists, comments, members, labels, due date, attachments
+    // - Export/import JSON and persistent localStorage
+
+    // For full parity with Trello (teams, real-time multi-user, power-ups, rich markdown rendering, board backgrounds,
+    // permissions) you'd need a backend and realtime layer (WebSocket/Firestore) — I can help add that next.
+  </script>
+</body>
+</html>

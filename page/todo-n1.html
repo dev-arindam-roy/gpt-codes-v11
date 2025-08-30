@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Neon Todo — File API + Session Storage</title>
+  <style>
+    :root{
+      --bg1: #0f172a; /* dark navy */
+      --bg2: #081021;
+      --card: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+      --accent1: #7f5af0;
+      --accent2: #00d4ff;
+      --accent3: #ff7ab6;
+      --muted: rgba(255,255,255,0.6);
+      --glass-border: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(127,90,240,0.12), transparent),
+                  radial-gradient(900px 400px at 90% 90%, rgba(0,212,255,0.06), transparent),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;align-items:center;justify-content:center;
+      gap:24px;
+    }
+
+    .container{
+      width:980px;max-width:96vw;min-height:560px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(2,6,23,0.6);
+      border:1px solid var(--glass-border);backdrop-filter: blur(6px);
+      display:grid;grid-template-columns:1fr 360px;gap:20px;
+    }
+
+    header.app-head{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      box-shadow:0 6px 18px rgba(127,90,240,0.18), inset 0 -6px 18px rgba(255,255,255,0.04);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:20px
+    }
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* left column */
+    .left{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);border:1px solid var(--glass-border);}
+
+    .new-task{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+    .new-task input[type=text]{flex:1;padding:12px 14px;border-radius:12px;border:none;background:rgba(255,255,255,0.03);color:inherit;outline:none;box-shadow:inset 0 -2px 8px rgba(0,0,0,0.5)}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.accent{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:white;box-shadow:0 8px 28px rgba(0,212,255,0.08);}
+    .btn.ghost{background:transparent;border:1px solid var(--glass-border);color:var(--muted)}
+
+    .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    .controls .pill{padding:8px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid var(--glass-border);cursor:pointer}
+
+    .list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:6px}
+    .task{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.02);transform-origin:0 0;transition:transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .18s}
+    .task.dragging{opacity:0.9;transform:scale(1.02);box-shadow:0 14px 40px rgba(2,6,23,0.6)}
+    .task .left-col{display:flex;align-items:center;gap:10px;flex:1}
+    .checkbox{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .checkbox.checked{background:linear-gradient(90deg,var(--accent2),var(--accent3));border:none;box-shadow:0 6px 18px rgba(0,212,255,0.08)}
+    .title{font-weight:600}
+    .meta{font-size:12px;color:var(--muted)}
+
+    .priority{padding:6px 8px;border-radius:8px;font-weight:700;font-size:12px}
+    .prio-high{background:linear-gradient(90deg,#ff6b6b,#ff7ab6);color:white}
+    .prio-med{background:linear-gradient(90deg,#ffd166,#ff7ab6);color:#1b1b1b}
+    .prio-low{background:linear-gradient(90deg,#9be7ff,#00d4ff);color:#062b33}
+
+    /* right column */
+    .right{padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid var(--glass-border);display:flex;flex-direction:column;gap:12px}
+    .summary{display:flex;gap:10px;align-items:center}
+    .stat{flex:1;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02);}
+    .stat h3{margin:0;font-size:14px}
+    .stat p{margin:6px 0 0;color:var(--muted)}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    .empty{opacity:0.6;text-align:center;padding:40px;border-radius:12px}
+
+    /* small niceties */
+    .muted{color:var(--muted)}
+    .task .tools{display:flex;gap:8px;align-items:center}
+    .tool{padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+
+    /* subtle animations on list items */
+    .task-enter{animation:pop .28s ease}
+    @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.995)}to{opacity:1;transform:none}}
+
+    /* responsive */
+    @media (max-width:850px){
+      .container{grid-template-columns:1fr;}
+      .right{order:2}
+    }
+
+    /* tiny input styles */
+    input[type=date]{padding:6px 8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:inherit}
+    select{padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.02);color:inherit}
+
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:rgba(0,0,0,0.6);color:white;padding:10px 14px;border-radius:10px;font-weight:600}
+
+    .search{padding:10px;border-radius:999px;background:rgba(255,255,255,0.02);display:flex;gap:8px;align-items:center}
+    .search input{background:transparent;border:none;outline:none;color:inherit}
+
+  </style>
+</head>
+<body>
+  <div class="container" role="application">
+    <header class="app-head">
+      <div class="brand">
+        <div class="logo">NT</div>
+        <div>
+          <h1>Neon Todo</h1>
+          <p class="lead">Stylish todos with File API + sessionStorage</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.8"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+          <input id="filterText" placeholder="Search tasks..." />
+        </div>
+        <button class="btn ghost" id="clearSession">Clear Session</button>
+      </div>
+    </header>
+
+    <section class="left">
+      <div class="new-task">
+        <input id="newText" placeholder="Add a task — e.g. 'Ship UI kit'" />
+        <select id="newPriority" title="priority">
+          <option value="low">Low</option>
+          <option value="med" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <input id="newDue" type="date" />
+        <button class="btn accent" id="addBtn">Add</button>
+      </div>
+
+      <div class="controls">
+        <div class="pill" id="filterAll">All</div>
+        <div class="pill" id="filterActive">Active</div>
+        <div class="pill" id="filterDone">Completed</div>
+        <div style="flex:1"></div>
+        <div class="muted">Drag to reorder • Double-click title to edit</div>
+      </div>
+
+      <div class="list" id="taskList" aria-live="polite"></div>
+
+    </section>
+
+    <aside class="right">
+      <div class="summary">
+        <div class="stat">
+          <h3 id="statCount">0 tasks</h3>
+          <p>Overall tasks in session</p>
+        </div>
+        <div class="stat">
+          <h3 id="statDone">0 done</h3>
+          <p>Completed tasks</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 8px">Actions</h4>
+        <div class="actions">
+          <button class="btn ghost" id="saveFile">Save to file (native)</button>
+          <button class="btn ghost" id="loadFile">Load from file (native)</button>
+          <button class="btn ghost" id="exportJson">Export JSON</button>
+          <label class="btn ghost" style="cursor:pointer;display:inline-flex;align-items:center;padding:8px 12px">
+            Import JSON <input id="importInput" type="file" accept="application/json" style="display:none" />
+          </label>
+          <button class="btn ghost" id="clearAll">Clear All</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <h4 style="margin:0 0 8px">Session</h4>
+        <p class="muted">Session storage is used to persist while your tab is open. Use Save/Export to keep a file.</p>
+      </div>
+
+      <div style="margin-top:auto">
+        <div class="empty">
+          <strong>Tips</strong>
+          <p class="muted">Double-click a task title to rename. Click the colorful priority pill to change. Use native file dialogs for quick save/load.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+<script>
+(function(){
+  // utilities
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  const key = 'neon_todo_tasks_v1';
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  // elements
+  const taskList = $('#taskList');
+  const addBtn = $('#addBtn');
+  const newText = $('#newText');
+  const newPriority = $('#newPriority');
+  const newDue = $('#newDue');
+  const statCount = $('#statCount');
+  const statDone = $('#statDone');
+  const saveFileBtn = $('#saveFile');
+  const loadFileBtn = $('#loadFile');
+  const exportJsonBtn = $('#exportJson');
+  const importInput = $('#importInput');
+  const clearAllBtn = $('#clearAll');
+  const clearSessionBtn = $('#clearSession');
+  const filterText = $('#filterText');
+  const filterAll = $('#filterAll');
+  const filterActive = $('#filterActive');
+  const filterDone = $('#filterDone');
+  const toastEl = $('#toast');
+
+  let tasks = [];
+  let currentFilter = 'all';
+  let dragFrom = null;
+
+  // session handling
+  function loadFromSession(){
+    try{
+      const raw = sessionStorage.getItem(key);
+      if(raw) tasks = JSON.parse(raw);
+      else tasks = [];
+    }catch(e){tasks = []}
+  }
+  function saveToSession(){
+    sessionStorage.setItem(key, JSON.stringify(tasks));
+    updateStats();
+  }
+
+  // UI helpers
+  function showToast(txt, ms=1600){
+    toastEl.textContent = txt; toastEl.style.display='block';
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=>toastEl.style.display='none', ms);
+  }
+
+  // render
+  function renderList(){
+    taskList.innerHTML = '';
+    const q = filterText.value.trim().toLowerCase();
+    const filtered = tasks.filter(t=>{
+      if(currentFilter==='active' && t.done) return false;
+      if(currentFilter==='done' && !t.done) return false;
+      if(q){return (t.text||'').toLowerCase().includes(q) || (t.notes||'').toLowerCase().includes(q)}
+      return true;
+    });
+    if(filtered.length===0){
+      const el = document.createElement('div'); el.className='empty'; el.innerHTML='<div>No tasks — add one above</div>';
+      taskList.appendChild(el); return;
+    }
+
+    filtered.forEach((t, idx)=>{
+      const item = document.createElement('div'); item.className='task task-enter'; item.draggable=true; item.dataset.id=t.id;
+      const leftCol = document.createElement('div'); leftCol.className='left-col';
+
+      const cb = document.createElement('div'); cb.className='checkbox'; if(t.done) cb.classList.add('checked'); cb.innerHTML = t.done? '&#10003;':'';
+      cb.addEventListener('click', ()=>{ t.done=!t.done; saveToSession(); renderList(); });
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('div'); title.className='title'; title.textContent = t.text || 'Untitled task';
+      if(t.done) title.style.textDecoration='line-through';
+      title.addEventListener('dblclick', ()=>{
+        const input = document.createElement('input'); input.type='text'; input.value = t.text; input.style.width='100%';
+        titleWrap.replaceChild(input, title);
+        input.focus(); input.select();
+        input.addEventListener('blur', ()=>{ t.text = input.value || 'Untitled task'; saveToSession(); renderList(); });
+        input.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ input.blur(); } });
+      });
+
+      const meta = document.createElement('div'); meta.className='meta'; meta.textContent = t.due? ('Due ' + t.due) : 'No due date';
+
+      titleWrap.appendChild(title); titleWrap.appendChild(meta);
+      leftCol.appendChild(cb); leftCol.appendChild(titleWrap);
+
+      const tools = document.createElement('div'); tools.className='tools';
+      const prio = document.createElement('div'); prio.className='priority';
+      prio.textContent = t.priority==='high' ? 'HIGH' : (t.priority==='med' ? 'MED' : 'LOW');
+      prio.classList.add(t.priority==='high'?'prio-high': t.priority==='med'?'prio-med':'prio-low');
+      prio.addEventListener('click', ()=>{ t.priority = t.priority==='high'?'med': t.priority==='med'?'low':'high'; saveToSession(); renderList(); });
+
+      const editBtn = document.createElement('div'); editBtn.className='tool'; editBtn.textContent='✎'; editBtn.title='edit notes';
+      editBtn.addEventListener('click', ()=>{
+        const note = prompt('Notes for task:', t.notes||'') || '';
+        t.notes = note; saveToSession(); renderList();
+      });
+
+      const delBtn = document.createElement('div'); delBtn.className='tool'; delBtn.textContent='🗑'; delBtn.title='delete';
+      delBtn.addEventListener('click', ()=>{ if(confirm('Delete this task?')){ tasks = tasks.filter(x=>x.id!==t.id); saveToSession(); renderList(); } });
+
+      tools.appendChild(prio); tools.appendChild(editBtn); tools.appendChild(delBtn);
+
+      item.appendChild(leftCol); item.appendChild(tools);
+
+      // drag events
+      item.addEventListener('dragstart', (e)=>{ item.classList.add('dragging'); dragFrom = t.id; e.dataTransfer.effectAllowed='move'; });
+      item.addEventListener('dragend', ()=>{ item.classList.remove('dragging'); dragFrom=null; saveToSession(); renderList(); });
+
+      // allow dropping between items
+      item.addEventListener('dragover', (e)=>{
+        e.preventDefault(); const rect = item.getBoundingClientRect(); const mid = rect.top + rect.height/2;
+        if(e.clientY < mid){ item.style.borderTop='2px solid rgba(255,255,255,0.06)'; item.style.borderBottom='none'; item._pos='before'; }
+        else { item.style.borderBottom='2px solid rgba(255,255,255,0.06)'; item.style.borderTop='none'; item._pos='after'; }
+      });
+      item.addEventListener('dragleave', ()=>{ item.style.borderTop='none'; item.style.borderBottom='none'; item._pos=null; });
+      item.addEventListener('drop', (e)=>{
+        e.preventDefault(); item.style.borderTop='none'; item.style.borderBottom='none';
+        if(!dragFrom || dragFrom===t.id) return;
+        const fromIdx = tasks.findIndex(x=>x.id===dragFrom);
+        const toIdx = tasks.findIndex(x=>x.id===t.id);
+        const [moved] = tasks.splice(fromIdx,1);
+        if(item._pos==='before') tasks.splice(toIdx,0,moved);
+        else tasks.splice(toIdx+1,0,moved);
+        saveToSession(); renderList();
+      });
+
+      taskList.appendChild(item);
+    });
+
+    updateStats();
+  }
+
+  function updateStats(){
+    statCount.textContent = tasks.length + (tasks.length===1? ' task':' tasks');
+    const done = tasks.filter(t=>t.done).length; statDone.textContent = done + ' done';
+  }
+
+  // operations
+  addBtn.addEventListener('click', ()=>{
+    const text = newText.value.trim(); if(!text){ newText.focus(); return showToast('Add a task first'); }
+    const t = { id: uid(), text, priority: newPriority.value==='med'?'med':newPriority.value, due: newDue.value||'', done:false, notes:'' };
+    tasks.unshift(t); newText.value=''; newDue.value=''; saveToSession(); renderList(); showToast('Added');
+  });
+  newText.addEventListener('keydown', (e)=>{ if(e.key==='Enter') addBtn.click(); });
+
+  // filters
+  filterAll.addEventListener('click', ()=>{ currentFilter='all'; renderList(); });
+  filterActive.addEventListener('click', ()=>{ currentFilter='active'; renderList(); });
+  filterDone.addEventListener('click', ()=>{ currentFilter='done'; renderList(); });
+
+  filterText.addEventListener('input', ()=>{ renderList(); });
+
+  // clear
+  clearAllBtn.addEventListener('click', ()=>{ if(confirm('Clear all tasks?')){ tasks=[]; saveToSession(); renderList(); } });
+  clearSessionBtn.addEventListener('click', ()=>{ if(confirm('Clear session storage?')){ sessionStorage.removeItem(key); tasks=[]; renderList(); showToast('Session cleared'); } });
+
+  // import/export using file API
+  async function saveToNativeFile(){
+    try{
+      const data = JSON.stringify(tasks, null, 2);
+      if(window.showSaveFilePicker){
+        const fh = await window.showSaveFilePicker({ suggestedName: 'neon-todo.json', types:[{description:'JSON',accept:{'application/json':['.json']}}] });
+        const writable = await fh.createWritable(); await writable.write(data); await writable.close(); showToast('Saved');
+      }else{
+        // fallback to download
+        const blob = new Blob([data],{type:'application/json'});
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='neon-todo.json'; a.click(); URL.revokeObjectURL(url); showToast('Downloaded');
+      }
+    }catch(e){ console.error(e); showToast('Save cancelled'); }
+  }
+
+  async function loadFromNativeFile(){
+    try{
+      if(window.showOpenFilePicker){
+        const [fh] = await window.showOpenFilePicker({ types:[{description:'JSON',accept:{'application/json':['.json']}}], multiple:false });
+        const file = await fh.getFile(); const text = await file.text(); tasks = JSON.parse(text); saveToSession(); renderList(); showToast('Loaded');
+      }else{
+        // fallback to input file
+        importInput.click();
+      }
+    }catch(e){ console.error(e); showToast('Load cancelled'); }
+  }
+
+  exportJsonBtn.addEventListener('click', ()=>{
+    const data = JSON.stringify(tasks, null, 2);
+    const blob = new Blob([data],{type:'application/json'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='neon-todo.json'; a.click(); URL.revokeObjectURL(url); showToast('Exported');
+  });
+
+  importInput.addEventListener('change', async (e)=>{
+    const f = e.target.files[0]; if(!f) return; const text = await f.text(); try{ tasks = JSON.parse(text); saveToSession(); renderList(); showToast('Imported'); }catch(err){ alert('Invalid JSON'); } finally{ importInput.value=''; }
+  });
+
+  saveFileBtn.addEventListener('click', saveToNativeFile);
+  loadFileBtn.addEventListener('click', loadFromNativeFile);
+
+  // initial load
+  loadFromSession(); renderList();
+
+  // expose quick keyboard shortcuts
+  window.addEventListener('keydown', (e)=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); saveToNativeFile(); }
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='o'){ e.preventDefault(); loadFromNativeFile(); }
+  });
+
+})();
+</script>
+</body>
+</html>

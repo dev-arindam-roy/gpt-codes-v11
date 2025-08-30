@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Credential Manager API Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    label, input {
+      display: block;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🔐 Credential Manager API Demo</h2>
+
+  <form id="loginForm">
+    <label for="username">Username:</label>
+    <input type="text" id="username" autocomplete="username" required>
+
+    <label for="password">Password:</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+
+    <button type="submit">Login and Save</button>
+  </form>
+
+  <hr>
+
+  <button id="getCredsBtn">🔎 Get Saved Credentials</button>
+
+  <script>
+    // Save credentials on form submit
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      if ('credentials' in navigator) {
+        const cred = new PasswordCredential({
+          id: username,
+          password: password,
+          name: username
+        });
+
+        try {
+          await navigator.credentials.store(cred);
+          alert('Credentials saved to browser!');
+        } catch (err) {
+          alert('Failed to save credentials: ' + err.message);
+        }
+      } else {
+        alert('Credential Management API is not supported in your browser.');
+      }
+    });
+
+    // Retrieve saved credentials
+    document.getElementById('getCredsBtn').addEventListener('click', async () => {
+      if ('credentials' in navigator) {
+        try {
+          const cred = await navigator.credentials.get({
+            password: true,
+            mediation: 'optional'
+          });
+
+          if (cred) {
+            alert(`Username: ${cred.id}\nPassword: ${cred.password}`);
+          } else {
+            alert('No credentials found for this domain.');
+          }
+        } catch (err) {
+          alert('Error retrieving credentials: ' + err.message);
+        }
+      } else {
+        alert('Credential Management API is not supported in your browser.');
+      }
+    });
+  </script>
+
+</body>
+</html>

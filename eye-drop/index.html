@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🎨 Color Picker (EyeDropper API)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 2rem;
+      background: #f4f4f4;
+      text-align: center;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      margin: 20px;
+      cursor: pointer;
+    }
+    #colorPreview {
+      width: 100px;
+      height: 100px;
+      border: 2px solid #000;
+      margin: 20px auto;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    #colorCode {
+      font-size: 1.2rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎨 Color Picker using EyeDropper API</h1>
+  <button id="pickColor">Pick a Color</button>
+
+  <div id="colorPreview"></div>
+  <div id="colorCode">#ffffff</div>
+
+  <script>
+    const btn = document.getElementById('pickColor');
+    const preview = document.getElementById('colorPreview');
+    const code = document.getElementById('colorCode');
+
+    btn.addEventListener('click', async () => {
+      if (!window.EyeDropper) {
+        alert('EyeDropper API is not supported in this browser.');
+        return;
+      }
+
+      const eyeDropper = new EyeDropper();
+
+      try {
+        const result = await eyeDropper.open();
+        preview.style.backgroundColor = result.sRGBHex;
+        code.textContent = result.sRGBHex;
+      } catch (err) {
+        console.warn('Color picking cancelled or failed:', err);
+      }
+    });
+  </script>
+
+</body>
+</html>

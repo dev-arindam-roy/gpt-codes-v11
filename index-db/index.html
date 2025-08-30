@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IndexedDB Full CRUD with Search</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f0f2f5; }
+    input, button { margin: 5px; padding: 5px; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    td, th { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eee; }
+    .btn { padding: 4px 10px; margin: 2px; }
+  </style>
+</head>
+<body>
+  <h1>📦 IndexedDB Full CRUD with Search</h1>
+
+  <h3>Add / Update User</h3>
+  <input type="hidden" id="userId">
+  <label>Name: <input type="text" id="nameInput"></label>
+  <label>Email: <input type="text" id="emailInput"></label>
+  <button onclick="saveUser()">Save</button>
+  <button onclick="clearForm()">Clear</button>
+
+  <hr>
+
+  <h3>Search Users</h3>
+  <input type="text" id="searchInput" placeholder="Search by Name or Email" oninput="searchUsers()">
+  <button onclick="fetchUsers()">Reset</button>
+
+  <table id="userTable">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    let db;
+
+    const request = indexedDB.open('UserDB', 2);
+
+    request.onerror = (e) => console.error('DB error', e);
+    request.onsuccess = (e) => {
+      db = e.target.result;
+      fetchUsers();
+    };
+
+    request.onupgradeneeded = (e) => {
+      db = e.target.result;
+      if (!db.objectStoreNames.contains('users')) {
+        const store = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+        store.createIndex('name', 'name', { unique: false });
+        store.createIndex('email', 'email', { unique: true });
+      } else {
+        const store = request.transaction.objectStore('users');
+        if (!store.indexNames.contains('name')) store.createIndex('name', 'name', { unique: false });
+        if (!store.indexNames.contains('email')) store.createIndex('email', 'email', { unique: true });
+      }
+    };
+
+    function saveUser() {
+      const id = document.getElementById('userId').value;
+      const name = document.getElementById('nameInput').value.trim();
+      const email = document.getElementById('emailInput').value.trim();
+
+      if (!name || !email) return alert("Name and Email required");
+
+      const tx = db.transaction('users', 'readwrite');
+      const store = tx.objectStore('users');
+
+      const user = { name, email };
+
+      if (id) {
+        user.id = Number(id);
+        store.put(user);
+      } else {
+        store.add(user);
+      }
+
+      tx.oncomplete = () => {
+        clearForm();
+        fetchUsers();
+      };
+
+      tx.onerror = () => alert("Error: Email may already exist.");
+    }
+
+    function fetchUsers() {
+      const tx = db.transaction('users', 'readonly');
+      const store = tx.objectStore('users');
+      const request = store.getAll();
+
+      request.onsuccess = () => renderUsers(request.result);
+    }
+
+    function renderUsers(users) {
+      const tbody = document.querySelector('#userTable tbody');
+      tbody.innerHTML = '';
+      users.forEach(u => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>
+              <button class="btn" onclick="editUser(${u.id})">✏️ Edit</button>
+              <button class="btn" onclick="deleteUser(${u.id})">🗑️ Delete</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function deleteUser(id) {
+      if (!confirm("Delete this user?")) return;
+      const tx = db.transaction('users', 'readwrite');
+      const store = tx.objectStore('users');
+      store.delete(id);
+      tx.oncomplete = fetchUsers;
+    }
+
+    function editUser(id) {
+      const tx = db.transaction('users', 'readonly');
+      const store = tx.objectStore('users');
+      const request = store.get(id);
+
+      request.onsuccess = () => {
+        const user = request.result;
+        document.getElementById('userId').value = user.id;
+        document.getElementById('nameInput').value = user.name;
+        document.getElementById('emailInput').value = user.email;
+      };
+    }
+
+    function clearForm() {
+      document.getElementById('userId').value = '';
+      document.getElementById('nameInput').value = '';
+      document.getElementById('emailInput').value = '';
+    }
+
+    function searchUsers() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const tx = db.transaction('users', 'readonly');
+      const store = tx.objectStore('users');
+      const request = store.getAll();
+
+      request.onsuccess = () => {
+        const allUsers = request.result;
+        const filtered = allUsers.filter(user =>
+          user.name.toLowerCase().includes(keyword) ||
+          user.email.toLowerCase().includes(keyword)
+        );
+        renderUsers(filtered);
+      };
+    }
+  </script>
+</body>
+</html>

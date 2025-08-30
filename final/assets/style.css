@@ -1,0 +1,15 @@
+:root {
+    --bg: #f0f0f0;
+    --text: #000;
+    --card: #fff;
+}
+
+body.dark {
+    --bg: #121212;
+    --text: #fff;
+    --card: #1e1e1e;
+}
+.modal:has(.blur-backdrop) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}

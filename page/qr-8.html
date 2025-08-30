@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QR Code Generator & Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 95%;
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #333;
+    }
+    .tabs {
+        display: flex;
+        background: #2d3748;
+        overflow-x: auto;
+    }
+    .tabs button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        background: #2d3748;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    .tabs button.active {
+        background: #4a5568;
+    }
+    .tab-content {
+        display: none;
+        background: white;
+        padding: 20px;
+        border: 1px solid #ccc;
+    }
+    .tab-content.active {
+        display: block;
+    }
+    input, select, textarea, button {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        font-size: 14px;
+    }
+    button.generate {
+        background: #3182ce;
+        color: white;
+        border: none;
+    }
+    button.download {
+        background: #38a169;
+        color: white;
+        border: none;
+    }
+    #qrcode {
+        margin: 20px auto;
+        width: 200px;
+        height: 200px;
+    }
+    #reader {
+        margin: 20px auto;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>QR Code Generator & Scanner</h1>
+
+<!-- Tabs -->
+<div class="tabs">
+    <button class="tab-link active" data-tab="text">Text</button>
+    <button class="tab-link" data-tab="url">URL</button>
+    <button class="tab-link" data-tab="email">Email</button>
+    <button class="tab-link" data-tab="wifi">WiFi</button>
+    <button class="tab-link" data-tab="vcard">vCard</button>
+    <button class="tab-link" data-tab="event">Event</button>
+</div>
+
+<!-- Tab Contents -->
+<div id="text" class="tab-content active">
+    <input type="text" id="textInput" placeholder="Enter text">
+    <button class="generate" onclick="generateQR('text')">Generate QR</button>
+</div>
+
+<div id="url" class="tab-content">
+    <input type="url" id="urlInput" placeholder="Enter URL">
+    <button class="generate" onclick="generateQR('url')">Generate QR</button>
+</div>
+
+<div id="email" class="tab-content">
+    <input type="email" id="emailAddr" placeholder="Enter email">
+    <input type="text" id="emailSub" placeholder="Subject">
+    <textarea id="emailBody" placeholder="Message"></textarea>
+    <button class="generate" onclick="generateQR('email')">Generate QR</button>
+</div>
+
+<div id="wifi" class="tab-content">
+    <input type="text" id="wifiSSID" placeholder="SSID">
+    <input type="password" id="wifiPass" placeholder="Password">
+    <select id="wifiType">
+        <option value="WPA">WPA/WPA2</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">No Password</option>
+    </select>
+    <button class="generate" onclick="generateQR('wifi')">Generate QR</button>
+</div>
+
+<div id="vcard" class="tab-content">
+    <input type="text" id="vName" placeholder="Full Name">
+    <input type="text" id="vPhone" placeholder="Phone">
+    <input type="email" id="vEmail" placeholder="Email">
+    <input type="text" id="vAddress" placeholder="Address">
+    <button class="generate" onclick="generateQR('vcard')">Generate QR</button>
+</div>
+
+<div id="event" class="tab-content">
+    <input type="text" id="eTitle" placeholder="Event Title">
+    <input type="datetime-local" id="eStart">
+    <input type="datetime-local" id="eEnd">
+    <input type="text" id="eLocation" placeholder="Location">
+    <button class="generate" onclick="generateQR('event')">Generate QR</button>
+</div>
+
+<!-- QR Output -->
+<div id="qrcode"></div>
+<button class="download" onclick="downloadQR()">Download QR</button>
+
+<hr>
+
+<!-- Scanner -->
+<h2>QR Scanner</h2>
+<div id="reader" style="width:300px;"></div>
+<p><strong>Scanned Result:</strong> <span id="scan-result">None</span></p>
+<input type="file" id="qr-file" accept="image/*">
+<button onclick="scanImageFile()">Scan Uploaded Image</button>
+
+</div>
+
+<script>
+// Tab Switching
+document.querySelectorAll(".tab-link").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-link").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+});
+
+function generateQR(type) {
+    document.getElementById("qrcode").innerHTML = "";
+    let qrText = "";
+    switch(type) {
+        case 'text':
+            qrText = document.getElementById("textInput").value;
+            break;
+        case 'url':
+            qrText = document.getElementById("urlInput").value;
+            break;
+        case 'email':
+            let addr = document.getElementById("emailAddr").value;
+            let sub = encodeURIComponent(document.getElementById("emailSub").value);
+            let body = encodeURIComponent(document.getElementById("emailBody").value);
+            qrText = `mailto:${addr}?subject=${sub}&body=${body}`;
+            break;
+        case 'wifi':
+            let ssid = document.getElementById("wifiSSID").value;
+            let pass = document.getElementById("wifiPass").value;
+            let typeEnc = document.getElementById("wifiType").value;
+            qrText = `WIFI:T:${typeEnc};S:${ssid};P:${pass};;`;
+            break;
+        case 'vcard':
+            let name = document.getElementById("vName").value;
+            let phone = document.getElementById("vPhone").value;
+            let email = document.getElementById("vEmail").value;
+            let addrV = document.getElementById("vAddress").value;
+            qrText = `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL:${phone}\nEMAIL:${email}\nADR:${addrV}\nEND:VCARD`;
+            break;
+        case 'event':
+            let title = document.getElementById("eTitle").value;
+            let start = document.getElementById("eStart").value.replace(/[-:]/g, "").replace(".000", "") + "Z";
+            let end = document.getElementById("eEnd").value.replace(/[-:]/g, "").replace(".000", "") + "Z";
+            let loc = document.getElementById("eLocation").value;
+            qrText = `BEGIN:VEVENT\nSUMMARY:${title}\nDTSTART:${start}\nDTEND:${end}\nLOCATION:${loc}\nEND:VEVENT`;
+            break;
+    }
+    if(qrText.trim() === "") {
+        alert("Please fill in required fields");
+        return;
+    }
+    new QRCode(document.getElementById("qrcode"), {
+        text: qrText,
+        width: 200,
+        height: 200
+    });
+}
+
+function downloadQR() {
+    let img = document.querySelector("#qrcode img");
+    if (!img) {
+        alert("Generate a QR first!");
+        return;
+    }
+    let link = document.createElement("a");
+    link.href = img.src;
+    link.download = "qrcode.png";
+    link.click();
+}
+
+// Scanner
+function onScanSuccess(decodedText) {
+    document.getElementById("scan-result").innerText = decodedText;
+}
+
+function onScanError(error) {
+    // console.log(error);
+}
+
+let html5QrcodeScanner = new Html5QrcodeScanner(
+    "reader",
+    { fps: 10, qrbox: 250 }
+);
+html5QrcodeScanner.render(onScanSuccess, onScanError);
+
+function scanImageFile() {
+    const fileInput = document.getElementById("qr-file");
+    if (fileInput.files.length === 0) {
+        alert("Please select an image file");
+        return;
+    }
+    const file = fileInput.files[0];
+    Html5Qrcode.getCameras().then(devices => {
+        const html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.scanFile(file, true)
+            .then(decodedText => {
+                document.getElementById("scan-result").innerText = decodedText;
+            })
+            .catch(err => {
+                alert("Scan failed: " + err);
+            });
+    });
+}
+</script>
+
+</body>
+</html>

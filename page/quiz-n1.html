@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Realistic Quiz — Pink / Violet</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* --- reset & base --- */
+  * { box-sizing: border-box; }
+  html,body { height:100%; margin:0; font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+  /* --- animated pink/violet background --- */
+  :root{
+    --accent-1: #ff6eb6;
+    --accent-2: #a24de8;
+    --accent-3: #ff87c2;
+    --text-dark: #2b1b36;
+    --muted: #6d5870;
+  }
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    background: linear-gradient(120deg, var(--accent-1), var(--accent-2), var(--accent-3));
+    background-size: 300% 300%;
+    animation: bgShift 12s ease-in-out infinite;
+    padding:32px;
+  }
+  @keyframes bgShift {
+    0% {background-position:0% 50%}
+    50% {background-position:100% 50%}
+    100% {background-position:0% 50%}
+  }
+
+  /* --- main container (frosted glass) --- */
+  #quiz-container{
+    width:min(720px, 94vw);
+    max-width:720px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.86);
+    padding:28px;
+    box-shadow:
+      0 10px 30px rgba(28,14,60,0.20),
+      0 3px 8px rgba(16,8,40,0.08);
+    backdrop-filter: blur(8px) saturate(110%);
+    position:relative;
+    overflow: hidden; /* important: hides any outer glow overflow */
+    border: 1px solid rgba(162,77,232,0.12);
+  }
+
+  /* top timer */
+  #timer{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    font-weight:700;
+    color:var(--text-dark);
+    font-size:1.5rem;
+    letter-spacing:1px;
+    margin-bottom:18px;
+    text-shadow: 0 3px 14px rgba(162,77,232,0.12);
+  }
+
+  /* --- slider area --- */
+  .question-slide{
+    width:100%;
+  }
+
+  /* viewport masks overflow (fixes the "bleeding" shadows problem) */
+  .questions-viewport{
+    width:100%;
+    overflow:hidden;         /* critical: hides shadow spill */
+    border-radius:12px;
+    padding:10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,245,255,0.95));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 18px rgba(72,18,120,0.06);
+  }
+
+  /* wrapper that slides left/right; children are 100% wide */
+  .questions-wrapper{
+    display:flex;
+    gap:18px;
+    transition: transform 450ms cubic-bezier(.2,.9,.2,1);
+    will-change: transform;
+    align-items:flex-start;
+  }
+
+  .question-card{
+    flex: 0 0 100%; /* each card takes full viewport width */
+    min-width: 0; /* prevents overflow in flex children */
+    background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,243,255,0.98));
+    border-radius:10px;
+    padding:20px;
+    box-shadow: 0 6px 16px rgba(24,10,60,0.06), 0 2px 6px rgba(16,8,40,0.04);
+    border: 1px solid rgba(162,77,232,0.06);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .question-text{
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--text-dark);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* options: scroll internally if too many */
+  .options{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    max-height: 170px; /* keeps card compact; scroll inside */
+    overflow:auto;
+    padding-right:6px; /* space for scrollbar */
+  }
+
+  /* custom thin scrollbar (non-intrusive) */
+  .options::-webkit-scrollbar{ width:8px; }
+  .options::-webkit-scrollbar-thumb{ background: linear-gradient(180deg, rgba(162,77,232,0.2), rgba(255,110,182,0.2)); border-radius:8px; }
+  .options::-webkit-scrollbar-track{ background: transparent; }
+
+  .option{
+    background: linear-gradient(90deg, rgba(255,255,255,0.98), rgba(250,246,255,0.98));
+    border-radius:8px;
+    padding:12px 14px;
+    cursor:pointer;
+    font-weight:600;
+    color:var(--text-dark);
+    border:1px solid rgba(40,18,80,0.04);
+    box-shadow: 0 6px 10px rgba(18,10,35,0.03);
+    transition: all 220ms ease;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .option:hover{
+    transform: translateY(-3px);
+    border-color: rgba(162,77,232,0.14);
+    box-shadow: 0 12px 30px rgba(162,77,232,0.06);
+  }
+
+  .option.selected{
+    background: linear-gradient(90deg, rgba(162,77,232,0.15), rgba(255,110,182,0.06));
+    border-left: 6px solid rgba(162,77,232,0.9);
+    color: #2b1140;
+    box-shadow: 0 14px 32px rgba(162,77,232,0.08);
+  }
+
+  /* nav area */
+  #navigation{
+    margin-top:18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .btn{
+    --btn-h:48px;
+    height:var(--btn-h);
+    min-width:120px;
+    padding:0 18px;
+    border-radius:999px;
+    border: none;
+    cursor: pointer;
+    font-weight:700;
+    letter-spacing:1px;
+    font-size:0.95rem;
+    color: white;
+    background: linear-gradient(90deg, rgba(162,77,232,1), rgba(255,110,182,1));
+    box-shadow: 0 8px 24px rgba(162,77,232,0.18);
+    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+
+  .btn:active{ transform:translateY(1px) }
+  .btn.secondary{
+    background: linear-gradient(90deg, rgba(240,240,255,0.98), rgba(245,243,250,0.98));
+    color: var(--text-dark);
+    box-shadow: 0 6px 16px rgba(18,10,35,0.06);
+    border:1px solid rgba(162,77,232,0.06);
+  }
+
+  .btn[disabled]{
+    opacity:0.5; cursor:not-allowed;
+    transform:none; box-shadow:none;
+  }
+
+  /* result text */
+  #result{
+    margin-top:14px;
+    font-weight:700;
+    color:var(--text-dark);
+    text-align:center;
+  }
+
+  /* small devices */
+  @media (max-width:520px){
+    #quiz-container{ padding:18px; border-radius:14px; }
+    .question-card{ padding:14px; }
+    .options{ max-height:150px; }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="quiz-container" role="main" aria-label="Quiz Application">
+  <div id="timer" aria-live="polite">05:00</div>
+
+  <div class="question-slide" aria-live="polite">
+    <div class="questions-viewport">
+      <div class="questions-wrapper" id="questions-wrapper">
+        <!-- cards will be injected here -->
+      </div>
+    </div>
+  </div>
+
+  <div id="navigation" aria-hidden="false">
+    <button id="prev-btn" class="btn secondary" aria-label="Previous question" disabled>Previous</button>
+    <button id="next-btn" class="btn" aria-label="Next question">Next</button>
+  </div>
+
+  <div id="result" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* --------------------------
+   Data & state
+   -------------------------- */
+const quizData = [
+  { question: "What is the capital of France?", options:["Berlin","Madrid","Paris","Rome"], answer:2 },
+  { question: "Which language runs in a web browser?", options:["Java","C","Python","JavaScript"], answer:3 },
+  { question: "What does CSS stand for?", options:["Central Style Sheets","Cascading Style Sheets","Cascading Simple Sheets","Cars SUVs Sailboats"], answer:1 },
+  { question: "Which company developed React?", options:["Google","Facebook","Microsoft","Apple"], answer:1 },
+  { question: "What does HTML stand for?", options:["Hyper Text Markup Language","Hyperlinks and Text Markup Language","Home Tool Markup Language","Hyperlinking Text Marking Language"], answer:0 }
+];
+
+const totalTimeSeconds = 300;
+let timeLeft = totalTimeSeconds;
+let timer = null;
+let currentIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+/* --------------------------
+   Elements
+   -------------------------- */
+const wrapper = document.getElementById('questions-wrapper');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const timerEl = document.getElementById('timer');
+const resultEl = document.getElementById('result');
+
+/* --------------------------
+   Build cards (flex:0 0 100%)
+   -------------------------- */
+function createCards(){
+  quizData.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.innerHTML = `
+      <div class="question-text">${idx+1}. ${escapeHtml(q.question)}</div>
+      <ul class="options" data-question-index="${idx}">
+        ${q.options.map((opt,i)=>`<li class="option" data-option-index="${i}" tabindex="0">${escapeHtml(opt)}</li>`).join('')}
+      </ul>
+    `;
+    wrapper.appendChild(card);
+  });
+}
+createCards();
+
+/* --------------------------
+   Helpers
+   -------------------------- */
+function escapeHtml(s){
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+
+/* --------------------------
+   Slide update (percent-based)
+   -------------------------- */
+function updateSlide(){
+  wrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.textContent = (currentIndex === quizData.length - 1) ? 'Submit' : 'Next';
+  resultEl.textContent = '';
+}
+
+/* --------------------------
+   Load previous selections (visual)
+   -------------------------- */
+function loadSelections(){
+  const card = wrapper.children[currentIndex];
+  if(!card) return;
+  const optionsList = card.querySelector('.options');
+  optionsList.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  const saved = userAnswers[currentIndex];
+  if(saved !== null){
+    const el = optionsList.querySelector(`.option[data-option-index="${saved}"]`);
+    if(el) el.classList.add('selected');
+  }
+}
+
+/* --------------------------
+   Click handling (delegate)
+   -------------------------- */
+wrapper.addEventListener('click', (ev)=>{
+  const opt = ev.target.closest('.option');
+  if(!opt) return;
+  const optionsList = opt.parentElement;
+  const questionIndex = +optionsList.dataset.questionIndex;
+  const selectedIdx = +opt.dataset.optionIndex;
+  // save
+  userAnswers[questionIndex] = selectedIdx;
+  // style
+  optionsList.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  opt.classList.add('selected');
+});
+
+/* support keyboard selection (Enter / Space) */
+wrapper.addEventListener('keydown', (ev)=>{
+  if(ev.key === 'Enter' || ev.key === ' '){
+    const opt = ev.target.closest('.option');
+    if(opt){
+      opt.click();
+      ev.preventDefault();
+    }
+  }
+});
+
+/* --------------------------
+   Prev / Next
+   -------------------------- */
+prevBtn.addEventListener('click', ()=>{
+  if(currentIndex > 0) { currentIndex--; updateSlide(); loadSelections(); }
+});
+
+nextBtn.addEventListener('click', ()=>{
+  if(currentIndex < quizData.length - 1){ currentIndex++; updateSlide(); loadSelections(); return; }
+  // Submit
+  clearInterval(timer);
+  showResult();
+  prevBtn.disabled = true;
+  nextBtn.disabled = true;
+});
+
+/* --------------------------
+   Timer
+   -------------------------- */
+function startTimer(){
+  updateTimer();
+  timer = setInterval(() => {
+    timeLeft--;
+    if(timeLeft <= 0){
+      clearInterval(timer);
+      showResult();
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+    }
+    updateTimer();
+  }, 1000);
+}
+function updateTimer(){
+  const m = Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s = (timeLeft%60).toString().padStart(2,'0');
+  timerEl.textContent = `${m}:${s}`;
+}
+
+/* --------------------------
+   Result
+   -------------------------- */
+function showResult(){
+  let score = 0;
+  quizData.forEach((q,i)=>{
+    if(userAnswers[i] === q.answer) score++;
+  });
+  resultEl.textContent = `You scored ${score} / ${quizData.length}`;
+}
+
+/* --------------------------
+   Init
+   -------------------------- */
+updateSlide();
+loadSelections();
+startTimer();
+
+/* optional: responsive reflow on resize ensures smooth layout */
+window.addEventListener('resize', ()=>{
+  // reapply translate to keep percent-based layout correct (no op but safe)
+  updateSlide();
+});
+</script>
+</body>
+</html>

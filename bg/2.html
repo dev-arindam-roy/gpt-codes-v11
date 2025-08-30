@@ -1,0 +1,48 @@
+<html>
+
+<head>
+    <style>
+        .bg-blobs {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: #0f0f0f;
+            overflow: hidden;
+        }
+
+        .bg-blobs::before,
+        .bg-blobs::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(110, 142, 251, 0.6) 0%, transparent 70%);
+            animation: moveBlobs 12s infinite ease-in-out alternate;
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        .bg-blobs::after {
+            left: 60%;
+            top: 40%;
+            background: radial-gradient(circle, rgba(167, 119, 227, 0.6) 0%, transparent 70%);
+            animation-delay: -6s;
+        }
+
+        @keyframes moveBlobs {
+            from {
+                transform: translate(-50px, -50px) scale(1);
+            }
+
+            to {
+                transform: translate(50px, 50px) scale(1.3);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-blobs" style="width: 100%; height: 100vh;"></div>
+</body>
+
+</html>

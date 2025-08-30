@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Invoice Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #89f7fe, #66a6ff);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+    }
+
+    .invoice-container {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(12px);
+        padding: 25px;
+        border-radius: 20px;
+        max-width: 1000px;
+        width: 100%;
+        color: #fff;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 2rem;
+        letter-spacing: 1px;
+    }
+
+    .invoice-header {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        background: rgba(255,255,255,0.2);
+        color: #fff;
+    }
+
+    input::placeholder {
+        color: rgba(255,255,255,0.7);
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 12px;
+        text-align: left;
+    }
+
+    th {
+        background: rgba(0,0,0,0.2);
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+
+    tr {
+        transition: 0.3s;
+    }
+    tr.removing {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    .add-btn {
+        background: #00e1ff;
+        color: #000;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: none;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+    .add-btn:hover {
+        background: #00bcd4;
+    }
+
+    .remove-btn {
+        background: #ff4e50;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: none;
+        transition: 0.3s;
+    }
+    .remove-btn:hover {
+        background: #d32f2f;
+    }
+
+    .totals {
+        text-align: right;
+        margin-top: 20px;
+    }
+    .totals p {
+        font-size: 16px;
+        margin: 5px 0;
+    }
+    .totals span {
+        font-weight: 600;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .btn {
+        background: rgba(255,255,255,0.2);
+        padding: 10px 15px;
+        border-radius: 10px;
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+        transition: background 0.3s;
+    }
+    .btn:hover {
+        background: rgba(255,255,255,0.4);
+    }
+</style>
+</head>
+<body>
+
+<div class="invoice-container">
+    <h1>💳 Modern Invoice Creator</h1>
+
+    <div class="invoice-header">
+        <div>
+            <label>Invoice No:</label>
+            <input type="text" id="invoiceNumber" placeholder="INV-001">
+        </div>
+        <div>
+            <label>Date:</label>
+            <input type="date" id="invoiceDate">
+        </div>
+    </div>
+
+    <div class="invoice-header" style="margin-top: 10px;">
+        <div>
+            <label>Billed To:</label>
+            <input type="text" id="billedTo" placeholder="Customer Name">
+        </div>
+        <div>
+            <label>From:</label>
+            <input type="text" id="fromName" placeholder="Your Company Name">
+        </div>
+    </div>
+
+    <table id="invoiceTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="invoiceBody">
+            <tr>
+                <td>1</td>
+                <td><input type="text" placeholder="Item Name"></td>
+                <td><input type="number" value="1" min="1"></td>
+                <td><input type="number" value="0" step="0.01"></td>
+                <td class="item-total">0.00</td>
+                <td><button class="remove-btn" onclick="removeRow(this)">X</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button class="add-btn" onclick="addRow()">+ Add Item</button>
+
+    <div class="totals">
+        <p>Subtotal: $<span id="subtotal">0.00</span></p>
+        <p>Tax (10%): $<span id="tax">0.00</span></p>
+        <p><strong>Total: $<span id="total">0.00</span></strong></p>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn" onclick="saveInvoice()">💾 Save Draft</button>
+        <button class="btn" onclick="loadInvoice()">📂 Load Draft</button>
+        <button class="btn" onclick="downloadPDF()">📄 Download PDF</button>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    const invoiceBody = document.getElementById('invoiceBody');
+
+    function addRow() {
+        const rowCount = invoiceBody.rows.length + 1;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${rowCount}</td>
+            <td><input type="text" placeholder="Item Name"></td>
+            <td><input type="number" value="1" min="1"></td>
+            <td><input type="number" value="0" step="0.01"></td>
+            <td class="item-total">0.00</td>
+            <td><button class="remove-btn" onclick="removeRow(this)">X</button></td>
+        `;
+        invoiceBody.appendChild(row);
+    }
+
+    function removeRow(button) {
+        const row = button.closest('tr');
+        row.classList.add('removing');
+        setTimeout(() => {
+            row.remove();
+            updateRowNumbers();
+            calculateTotals();
+        }, 300);
+    }
+
+    function updateRowNumbers() {
+        Array.from(invoiceBody.rows).forEach((row, index) => {
+            row.cells[0].textContent = index + 1;
+        });
+    }
+
+    function calculateTotals() {
+        let subtotal = 0;
+        document.querySelectorAll('#invoiceBody tr').forEach(row => {
+            const qty = parseFloat(row.cells[2].children[0].value) || 0;
+            const price = parseFloat(row.cells[3].children[0].value) || 0;
+            const total = qty * price;
+            row.cells[4].textContent = total.toFixed(2);
+            subtotal += total;
+        });
+        const tax = subtotal * 0.10;
+        const grandTotal = subtotal + tax;
+        document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+        document.getElementById('tax').textContent = tax.toFixed(2);
+        document.getElementById('total').textContent = grandTotal.toFixed(2);
+    }
+
+    document.addEventListener('input', e => {
+        if (e.target.tagName === 'INPUT') {
+            calculateTotals();
+        }
+    });
+
+    function saveInvoice() {
+        const invoiceData = {
+            invoiceNumber: document.getElementById('invoiceNumber').value,
+            invoiceDate: document.getElementById('invoiceDate').value,
+            billedTo: document.getElementById('billedTo').value,
+            fromName: document.getElementById('fromName').value,
+            items: Array.from(invoiceBody.rows).map(row => ({
+                description: row.cells[1].children[0].value,
+                qty: row.cells[2].children[0].value,
+                price: row.cells[3].children[0].value
+            }))
+        };
+        localStorage.setItem('invoiceDraft', JSON.stringify(invoiceData));
+        alert("Draft saved!");
+    }
+
+    function loadInvoice() {
+        const data = JSON.parse(localStorage.getItem('invoiceDraft'));
+        if (!data) return alert("No draft found");
+        document.getElementById('invoiceNumber').value = data.invoiceNumber;
+        document.getElementById('invoiceDate').value = data.invoiceDate;
+        document.getElementById('billedTo').value = data.billedTo;
+        document.getElementById('fromName').value = data.fromName;
+        invoiceBody.innerHTML = '';
+        data.items.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td><input type="text" value="${item.description}"></td>
+                <td><input type="number" value="${item.qty}" min="1"></td>
+                <td><input type="number" value="${item.price}" step="0.01"></td>
+                <td class="item-total">0.00</td>
+                <td><button class="remove-btn" onclick="removeRow(this)">X</button></td>
+            `;
+            invoiceBody.appendChild(row);
+        });
+        calculateTotals();
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text("Invoice", 14, 10);
+        doc.html(document.querySelector(".invoice-container"), {
+            callback: function (doc) {
+                doc.save("invoice.pdf");
+            },
+            x: 10,
+            y: 20
+        });
+    }
+</script>
+
+</body>
+</html>

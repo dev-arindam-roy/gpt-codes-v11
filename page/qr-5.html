@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QR Studio — Generate & Scan</title>
+
+  <!-- QR generator library -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+  <!-- QR scanner library (html5-qrcode) -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root {
+      --bg:#071426; --card:#0b1622; --muted:#9fb3d4; --accent:#6ee7b7;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071226 0%, #0b2233 100%);
+      color:#e8f2ff;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      padding:18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), transparent);
+    }
+    .wrap{max-width:1100px;margin:22px auto;padding:0 18px;display:flex;flex-direction:column;gap:18px}
+    .tabs{display:flex;gap:8px}
+    .tabs button{
+      background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;
+    }
+    .tabs button.active{background:linear-gradient(90deg,#063140,#094c5d);color:var(--accent);border-color:rgba(110,231,183,0.12)}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    label.small{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input[type="text"], input[type="number"], select, textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:#e8f2ff}
+    input[type="color"]{height:40px;width:100%;padding:0;border-radius:8px;border:none}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .controls .full{grid-column:1/-1}
+    .btn{background:linear-gradient(90deg,#10b981,#06b6d4);border:none;padding:10px 12px;border-radius:10px;color:#042024;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    .preview{padding:18px;border-radius:10px;text-align:center;border:1px dashed rgba(255,255,255,0.03);background:rgba(255,255,255,0.01)}
+    #qrCode{display:inline-block;cursor:default}
+    .muted{color:var(--muted);font-size:13px}
+    .scanner-controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    select#cameraSelect{min-width:200px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:#e8f2ff}
+    video{max-width:100%;border-radius:10px;background:#0a1220}
+    .history{max-height:200px;overflow:auto;margin-top:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.01)}
+    .history-item{padding:8px;border-bottom:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .small{font-size:13px;padding:8px 10px;border-radius:8px}
+    .hint{font-size:13px;color:var(--muted);margin-top:6px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 4px 10px rgba(0,0,0,0.6))">
+      <rect x="1.5" y="1.5" width="21" height="21" rx="5" stroke="url(#g1)" stroke-width="1.5" fill="#04202b"></rect>
+      <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    </svg>
+    <div>
+      <div style="font-weight:700">QR Studio</div>
+      <div class="muted" style="font-size:13px;margin-top:2px">Generate • Customize • Scan</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button id="tabGenerate" class="active">Generate</button>
+      <button id="tabScan">Scan</button>
+      <div style="flex:1"></div>
+      <div class="muted small" id="notice">Run on HTTPS or http://localhost to allow camera access</div>
+    </div>
+
+    <div class="grid">
+      <!-- Controls column -->
+      <section class="card" id="panelGenerate">
+        <h3 style="margin:0">Create QR</h3>
+        <p class="muted">Choose type and style. Changes update the live preview instantly.</p>
+
+        <div class="controls" style="margin-top:12px">
+          <div>
+            <label class="small">Type</label>
+            <select id="typeSelect">
+              <option value="url">URL</option>
+              <option value="text">Text</option>
+              <option value="email">Email</option>
+              <option value="wifi">Wi-Fi</option>
+              <option value="vcard">vCard (name)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="small">Size (px)</label>
+            <input id="sizeInput" type="number" min="120" max="1024" value="300">
+          </div>
+
+          <div class="full">
+            <label class="small">Data</label>
+            <input id="dataInput" type="text" placeholder="https://example.com or text...">
+            <div class="hint">If you choose Email, enter user@domain.com. For Wi-Fi, enter SSID (password is 'password' by default).</div>
+          </div>
+
+          <div>
+            <label class="small">Foreground 1</label>
+            <input id="fg1" type="color" value="#0b7285">
+          </div>
+          <div>
+            <label class="small">Foreground 2</label>
+            <input id="fg2" type="color" value="#06b6d4">
+          </div>
+
+          <div>
+            <label class="small">Background</label>
+            <input id="bg" type="color" value="#ffffff">
+          </div>
+          <div>
+            <label class="small">Dot Shape</label>
+            <select id="dot">
+              <option value="square">Square</option>
+              <option value="dots">Dots</option>
+              <option value="rounded">Rounded</option>
+              <option value="extra-rounded">Extra Rounded</option>
+              <option value="classy">Classy</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="small">Corner Shape</label>
+            <select id="corner">
+              <option value="square">Square</option>
+              <option value="dot">Dot</option>
+              <option value="extra-rounded">Extra Rounded</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label class="small">Logo (optional)</label>
+            <input id="logo" type="file" accept="image/*">
+            <div class="hint">Small transparent PNG works best (keep logo under 60px for <300px QR).</div>
+          </div>
+
+          <div class="full" style="display:flex;gap:10px">
+            <button id="downloadPng" class="btn">Download PNG</button>
+            <button id="downloadSvg" class="btn" style="background:linear-gradient(90deg,#7c3aed,#ec4899)">Download SVG</button>
+          </div>
+
+          <div class="full" style="display:flex;gap:8px">
+            <button id="saveCfg" class="btn secondary small">Save settings</button>
+            <input id="loadCfg" type="file" accept=".json" class="small" style="flex:1"/>
+            <button id="reset" class="btn secondary small">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preview / Secondary column -->
+      <aside class="card">
+        <div class="preview">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3 style="margin:0">Preview</h3>
+              <div class="muted" style="margin-top:6px">Hover to zoom. Logo shown when uploaded.</div>
+            </div>
+            <button id="animate" class="btn secondary small">Animate</button>
+          </div>
+
+          <div style="margin-top:18px" id="qrWrap">
+            <div id="qrCode"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <h4 style="margin:6px 0">Advanced</h4>
+          <div class="muted">You can save settings to a file and reload them later.</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Scanner Panel (hidden by default; shown when Scan tab clicked) -->
+    <section class="card" id="panelScan" style="display:none">
+      <h3 style="margin:0">Scan QR</h3>
+      <p class="muted">Use camera or upload an image. Camera will stop automatically before file scans to avoid conflicts.</p>
+
+      <div class="scanner-controls" style="margin-top:10px">
+        <select id="cameraSelect"></select>
+        <button id="startCamera" class="btn small">Start</button>
+        <button id="stopCamera" class="btn secondary small">Stop</button>
+        <input id="imageFile" type="file" accept="image/*" style="margin-left:auto">
+        <button id="scanImage" class="btn secondary small">Scan Image</button>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
+        <div style="flex:1">
+          <div id="reader" style="min-height:220px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.01);display:flex;align-items:center;justify-content:center">
+            <!-- scanner attaches video/canvas here -->
+            <div class="muted" id="readerEmpty">Camera is stopped</div>
+          </div>
+        </div>
+        <div style="width:300px">
+          <div class="muted">Result</div>
+          <div id="scanResult" style="min-height:80px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);word-break:break-all;margin-top:6px"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="copyScan" class="btn secondary small">Copy</button>
+            <button id="openScan" class="btn small">Open</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="muted">History</div>
+            <div id="history" class="history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ===========================
+   QR Studio - Generator + Scanner
+   - Uses qr-code-styling and html5-qrcode
+   - Safe start/stop to avoid "ongoing camera scan"
+   =========================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  /*************** Generator setup ***************/
+  const qrWrap = document.getElementById('qrCode');
+  const typeSelect = document.getElementById('typeSelect');
+  const sizeInput = document.getElementById('sizeInput');
+  const dataInput = document.getElementById('dataInput');
+  const fg1 = document.getElementById('fg1');
+  const fg2 = document.getElementById('fg2');
+  const bg = document.getElementById('bg');
+  const dot = document.getElementById('dot');
+  const corner = document.getElementById('corner');
+  const logoInput = document.getElementById('logo');
+
+  // Create QRCodeStyling instance
+  let qr = new QRCodeStyling({
+    width: parseInt(sizeInput.value),
+    height: parseInt(sizeInput.value),
+    data: "https://example.com",
+    dotsOptions: {
+      color: fg1.value,
+      type: dot.value,
+      gradient: {
+        type: "linear",
+        rotation: 0,
+        colorStops: [{ offset: 0, color: fg1.value }, { offset: 1, color: fg2.value }]
+      }
+    },
+    backgroundOptions: { color: bg.value },
+    cornersSquareOptions: { type: corner.value, color: fg1.value },
+    imageOptions: { crossOrigin: "anonymous", margin: 5 }
+  });
+  qr.append(qrWrap);
+
+  function formatData(type, raw) {
+    const v = (raw||"").trim();
+    switch(type) {
+      case 'url': return v || 'https://example.com';
+      case 'email': return v ? `mailto:${v}` : 'mailto:someone@example.com';
+      case 'wifi': return v ? `WIFI:S:${v};T:WPA;P:password;;` : 'WIFI:S:MySSID;T:WPA;P:password;;';
+      case 'vcard': return v ? `BEGIN:VCARD\nVERSION:3.0\nFN:${v}\nEND:VCARD` : 'BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nEND:VCARD';
+      default: return v || 'Hello QR';
+    }
+  }
+
+  let updateTimer = null;
+  function updateQR() {
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(() => {
+      const size = parseInt(sizeInput.value) || 300;
+      const fgA = fg1.value, fgB = fg2.value, back = bg.value;
+      const sdot = dot.value, scorner = corner.value;
+      const data = formatData(typeSelect.value, dataInput.value);
+      qr.update({
+        width: size, height: size,
+        data: data,
+        dotsOptions: {
+          type: sdot,
+          gradient: {
+            type: "linear",
+            rotation: 0,
+            colorStops: [{ offset:0, color: fgA }, { offset:1, color: fgB }]
+          }
+        },
+        backgroundOptions: { color: back },
+        cornersSquareOptions: { type: scorner, color: fgA }
+      });
+    }, 120);
+  }
+
+  [typeSelect, sizeInput, dataInput, fg1, fg2, bg, dot, corner].forEach(el => el.addEventListener('input', updateQR));
+  dataInput.addEventListener('keydown', e => { if(e.key === 'Enter') updateQR(); });
+
+  logoInput.addEventListener('change', (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if(!f) { qr.update({ image: undefined }); return; }
+    const reader = new FileReader();
+    reader.onload = () => qr.update({ image: reader.result });
+    reader.readAsDataURL(f);
+  });
+
+  // Downloads
+  document.getElementById('downloadPng').addEventListener('click', () => {
+    try { qr.download({ name: "qr", extension: "png" }); } catch(e){ alert('Download failed'); }
+  });
+  document.getElementById('downloadSvg').addEventListener('click', () => {
+    try { qr.download({ name: "qr", extension: "svg" }); } catch(e){ alert('Download failed'); }
+  });
+
+  // Save / load config
+  document.getElementById('saveCfg').addEventListener('click', () => {
+    const cfg = {
+      type: typeSelect.value,
+      data: dataInput.value,
+      size: sizeInput.value,
+      fg1: fg1.value, fg2: fg2.value, bg: bg.value,
+      dot: dot.value, corner: corner.value
+    };
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'qr-config.json'; a.click();
+  });
+
+  document.getElementById('loadCfg').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const cfg = JSON.parse(r.result);
+        typeSelect.value = cfg.type || 'url';
+        dataInput.value = cfg.data || '';
+        sizeInput.value = cfg.size || 300;
+        fg1.value = cfg.fg1 || '#0b7285';
+        fg2.value = cfg.fg2 || '#06b6d4';
+        bg.value = cfg.bg || '#ffffff';
+        dot.value = cfg.dot || 'square';
+        corner.value = cfg.corner || 'square';
+        updateQR();
+      } catch(err) { alert('Invalid config file'); }
+    };
+    r.readAsText(f);
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    typeSelect.value = 'url'; dataInput.value = 'https://example.com'; sizeInput.value = 300;
+    fg1.value = '#0b7285'; fg2.value = '#06b6d4'; bg.value = '#ffffff'; dot.value = 'square'; corner.value = 'square';
+    qr.update({ image: undefined }); updateQR();
+  });
+
+  document.getElementById('animate').addEventListener('click', () => {
+    const el = qrWrap.querySelector('canvas, svg');
+    if(!el) return;
+    el.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.06)' }, { transform:'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  });
+
+  updateQR(); // first render
+
+  /*************** Scanner setup (html5-qrcode) ***************/
+  const cameraSelect = document.getElementById('cameraSelect');
+  const startCameraBtn = document.getElementById('startCamera');
+  const stopCameraBtn = document.getElementById('stopCamera');
+  const imageFileInput = document.getElementById('imageFile');
+  const scanImageBtn = document.getElementById('scanImage');
+  const readerElem = document.getElementById('reader');
+  const readerEmpty = document.getElementById('readerEmpty');
+  const scanResult = document.getElementById('scanResult');
+  const historyEl = document.getElementById('history');
+  const copyScan = document.getElementById('copyScan');
+  const openScan = document.getElementById('openScan');
+
+  let html5QrScanner = null;     // Html5Qrcode instance
+  let cameraRunning = false;
+  let lastScan = null;
+  let history = [];
+
+  function addHistory(text) {
+    const ts = (new Date()).toLocaleString();
+    history.unshift({ text, ts });
+    if(history.length > 30) history.length = 30;
+    renderHistory();
+  }
+  function renderHistory() {
+    historyEl.innerHTML = '';
+    history.forEach(item => {
+      const div = document.createElement('div'); div.className = 'history-item';
+      const left = document.createElement('div'); left.style.maxWidth = '68%';
+      left.innerHTML = `<div style="font-size:13px">${escapeHtml(item.text)}</div><div class="muted" style="font-size:11px">${item.ts}</div>`;
+      const right = document.createElement('div'); right.className = 'flex';
+      const c = document.createElement('button'); c.className = 'small btn secondary'; c.textContent = 'Copy';
+      const o = document.createElement('button'); o.className = 'small btn secondary'; o.textContent = 'Open';
+      c.onclick = () => { navigator.clipboard.writeText(item.text); };
+      o.onclick = () => { if(isProbablyUrl(item.text)) window.open(item.text, '_blank'); else alert('Not a URL'); };
+      right.appendChild(c); right.appendChild(o);
+      div.appendChild(left); div.appendChild(right);
+      historyEl.appendChild(div);
+    });
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  function isProbablyUrl(s) {
+    try{ const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; } catch(e){ return false; }
+  }
+
+  async function listCameras() {
+    cameraSelect.innerHTML = '';
+    try {
+      const devices = await Html5Qrcode.getCameras();
+      if (!devices || devices.length === 0) {
+        const opt = document.createElement('option'); opt.textContent = 'No cameras found'; cameraSelect.appendChild(opt);
+        return;
+      }
+      devices.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.label || `Camera ${cameraSelect.length+1}`;
+        cameraSelect.appendChild(opt);
+      });
+    } catch(err) {
+      console.warn('getCameras error', err);
+      const opt = document.createElement('option'); opt.textContent = 'Camera permission required / unsupported'; cameraSelect.appendChild(opt);
+    }
+  }
+
+  async function startCamera(deviceId) {
+    // Stop existing instance safely
+    await stopCamera();
+
+    readerEmpty && (readerEmpty.style.display = 'none');
+    if (!html5QrScanner) html5QrScanner = new Html5Qrcode(/* element id */ "reader", { verbose: false });
+    const config = { fps: 10, qrbox: 250, experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
+
+    try {
+      cameraRunning = true;
+      // deviceId can be a string id or undefined -> pass constraints or deviceId
+      const cameraArg = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "environment" };
+      await html5QrScanner.start(cameraArg, config,
+        decodedText => {
+          // success callback
+          scanResult.textContent = decodedText;
+          lastScan = decodedText;
+          addHistory(decodedText);
+        },
+        error => {
+          // error callback (ignored mostly)
+          // console.debug('scan error', error);
+        }
+      );
+    } catch(err) {
+      cameraRunning = false;
+      console.error('startCamera failed', err);
+      alert('Could not start camera. Check permissions or try another camera.');
+      // cleanup
+      try { await html5QrScanner.clear(); } catch(e) {}
+      html5QrScanner = null;
+      readerEmpty && (readerEmpty.style.display = '');
+    }
+  }
+
+  async function stopCamera() {
+    if (!html5QrScanner) return;
+    try {
+      await html5QrScanner.stop();        // stops camera
+    } catch(e) { /* ignore */ }
+    try { await html5QrScanner.clear(); } catch(e) { /* ignore */ } // clear UI
+    cameraRunning = false;
+    // remove instance to ensure clean state for file scans
+    html5QrScanner = null;
+    readerEmpty && (readerEmpty.style.display = '');
+  }
+
+  // scan image file (no camera)
+  async function scanImageFile(file) {
+    if(!file) { alert('Choose an image first'); return; }
+    // ensure camera stopped before file-scan
+    if (cameraRunning) await stopCamera();
+    // create temporary scanner attached to same element
+    const tempScanner = new Html5Qrcode("reader");
+    try {
+      const result = await tempScanner.scanFile(file, true);
+      // result: decoded text OR sometimes object; handle both
+      const decoded = (typeof result === 'string') ? result : (result?.decodedText || result?.text || JSON.stringify(result));
+      scanResult.textContent = decoded;
+      addHistory(decoded);
+    } catch(err) {
+      console.error('file scan failed', err);
+      alert('Scan failed — could not detect a QR code in the image.');
+    } finally {
+      try { await tempScanner.clear(); } catch(e) {}
+    }
+  }
+
+  // UI wiring
+  startCameraBtn.addEventListener('click', async () => {
+    await listCameras();
+    const id = cameraSelect.value && cameraSelect.value !== 'No cameras found' ? cameraSelect.value : undefined;
+    await startCamera(id);
+  });
+  stopCameraBtn.addEventListener('click', async () => { await stopCamera(); });
+
+  scanImageBtn.addEventListener('click', async () => {
+    const f = imageFileInput.files && imageFileInput.files[0];
+    await scanImageFile(f);
+  });
+
+  copyScan.addEventListener('click', () => {
+    const t = scanResult.textContent || '';
+    if (t) navigator.clipboard.writeText(t);
+  });
+  openScan.addEventListener('click', () => {
+    const t = scanResult.textContent || '';
+    if (isProbablyUrl(t)) window.open(t, '_blank');
+    else alert('Scanned content is not a URL');
+  });
+
+  // init camera list once
+  listCameras();
+
+  // Tab switching (Generate / Scan)
+  const tabGenerate = document.getElementById('tabGenerate');
+  const tabScan = document.getElementById('tabScan');
+  const panelGenerate = document.getElementById('panelGenerate');
+  const panelScan = document.getElementById('panelScan');
+
+  tabGenerate.addEventListener('click', async () => {
+    tabGenerate.classList.add('active');
+    tabScan.classList.remove('active');
+    panelGenerate.style.display = '';
+    panelScan.style.display = 'none';
+    // stop camera when leaving scan tab
+    await stopCamera();
+  });
+  tabScan.addEventListener('click', async () => {
+    tabScan.classList.add('active');
+    tabGenerate.classList.remove('active');
+    panelGenerate.style.display = 'none';
+    panelScan.style.display = '';
+    // refresh camera list and (optionally) auto start
+    await listCameras();
+  });
+
+  // when leaving page, stop camera
+  window.addEventListener('beforeunload', async () => { await stopCamera(); });
+
+}); // DOMContentLoaded end
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Beep Hover</title>
+  <style>
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="beepButton">Hover me!</button>
+
+  <script>
+    const beepButton = document.getElementById('beepButton');
+
+    function playGameBeep() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      oscillator.type = 'square'; // More "8-bit" retro sound
+      oscillator.frequency.setValueAtTime(1000, ctx.currentTime); // Higher pitch
+      gain.gain.setValueAtTime(0.2, ctx.currentTime); // Volume
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + 0.15); // Short and snappy
+    }
+
+    beepButton.addEventListener('mouseenter', playGameBeep);
+  </script>
+
+</body>
+</html>

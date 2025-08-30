@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Kanban — Stylish JS</title>
+  <style>
+    /* ---------- Reset & Vars ---------- */
+    :root{
+      --bg:#f7fbff;
+      --card:#ffffff;
+      --muted:#97a0b7;
+      --glass: rgba(255,255,255,0.6);
+      --accent-1: linear-gradient(135deg,#6EE7B7 0%,#3B82F6 100%);
+      --accent-2: linear-gradient(135deg,#FDE68A 0%,#F97316 100%);
+      --accent-3: linear-gradient(135deg,#C7A2FF 0%,#7C3AED 100%);
+      --shadow: 0 6px 30px rgba(12,24,50,0.12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(99,102,241,0.08), transparent), radial-gradient(900px 400px at 90% 90%, rgba(16,185,129,0.04), transparent), var(--bg); color:#0f172a}
+
+    /* ---------- Layout ---------- */
+    .app{
+      padding:28px; display:flex; flex-direction:column; gap:20px; min-height:100vh;
+    }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,#6EE7B7, #3B82F6); box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:20px;
+      transform:rotate(-8deg);
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex; gap:10px; align-items:center}
+    .btn{padding:10px 14px; border-radius:10px; background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6)); box-shadow:var(--shadow); border:none; cursor:pointer; font-weight:600}
+    .btn.primary{background:var(--accent-1); color:white; box-shadow:0 8px 30px rgba(59,130,246,0.24)}
+    .btn.ghost{background:transparent; border:1px solid rgba(15,23,42,0.06)}
+
+    /* ---------- Board ---------- */
+    .board-wrap{display:flex; gap:18px; align-items:flex-start; overflow:auto; padding-bottom:24px}
+    .column{
+      min-width:300px; max-width:360px; background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.55)); border-radius:16px; padding:14px; box-shadow:var(--shadow); backdrop-filter: blur(6px);
+      display:flex; flex-direction:column; gap:12px; transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .column:hover{transform:translateY(-6px); box-shadow:0 18px 50px rgba(12,24,50,0.14)}
+
+    .col-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .col-title{font-weight:700}
+    .col-meta{color:var(--muted); font-size:13px}
+
+    .cards{display:flex; flex-direction:column; gap:10px; min-height:40px}
+    .card{
+      background:var(--card); border-radius:12px; padding:12px; box-shadow:0 8px 22px rgba(12,24,50,0.06); cursor:grab; transition:transform .12s ease, box-shadow .12s ease; user-select:none;
+      display:flex; flex-direction:column; gap:8px; border-left:6px solid transparent;
+    }
+    .card:active{cursor:grabbing}
+    .card.dragging{opacity:.6; transform:scale(.98); box-shadow:0 14px 36px rgba(12,24,50,0.12)}
+
+    .card-title{font-weight:700}
+    .card-meta{font-size:12px;color:var(--muted);display:flex; gap:8px; align-items:center}
+
+    .small{font-size:12px;color:var(--muted)}
+
+    /* Add column placeholder */
+    .add-column{min-width:260px;max-width:320px; background:linear-gradient(135deg, rgba(99,102,241,0.06), rgba(16,185,129,0.02)); border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:center; color:var(--muted)}
+
+    /* Floating new card button */
+    .floating{position:fixed; right:26px; bottom:26px; display:flex; gap:10px; align-items:center}
+    .fab{width:56px;height:56px;border-radius:14px; display:flex;align-items:center;justify-content:center;font-size:28px;border:none;cursor:pointer;box-shadow:0 12px 38px rgba(16,24,64,0.18)}
+    .fab.primary{background:linear-gradient(135deg,#6EE7B7,#3B82F6); color:white}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:linear-gradient(0deg, rgba(2,6,23,0.4), rgba(2,6,23,0.3)); z-index:60}
+    .modal{background:var(--card); width:520px; max-width:92%; border-radius:14px; padding:18px; box-shadow:0 30px 80px rgba(12,24,50,0.36)}
+    .form-row{display:flex; gap:8px; margin-bottom:10px}
+    .input, textarea{width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(15,23,42,0.06); font-size:14px}
+
+    /* tiny utilities */
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:8px}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(15,23,42,0.04);font-size:12px}
+
+    /* responsive */
+    @media (max-width:760px){
+      .board-wrap{padding-bottom:120px}
+      .logo{width:46px;height:46px}
+    }
+
+    /* nice drop indicator for dragover */
+    .cards.drop-target{outline:3px dashed rgba(59,130,246,0.18); outline-offset:6px}
+
+    /* column collapse animation */
+    .col-collapsed{max-height:48px; overflow:hidden; transition:max-height .28s ease}
+
+    /* subtle animations */
+    .fade-in{animation:fadeIn .36s ease both}
+    @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+    /* search box */
+    .search{padding:10px 12px; border-radius:12px; border:1px solid rgba(15,23,42,0.06); width:260px}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">KB</div>
+        <div>
+          <h1>Kanban Studio</h1>
+          <p class="lead">Modern, animated kanban board · drag & drop · autosave</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input class="search" id="search" placeholder="Search tasks or people..." />
+        <button class="btn ghost" id="addColumnBtn">+ Column</button>
+        <button class="btn primary" id="saveBtn">Save</button>
+      </div>
+    </div>
+
+    <div class="board-wrap" id="board"></div>
+
+    <div class="floating">
+      <button class="fab primary" id="quickAdd">+</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal fade-in" role="dialog" aria-modal="true">
+      <h3 id="modalTitle">New Task</h3>
+      <div class="form-row">
+        <input id="taskTitle" class="input" placeholder="Task title">
+      </div>
+      <div class="form-row">
+        <textarea id="taskDesc" rows="4" placeholder="Description (optional)" class="input"></textarea>
+      </div>
+      <div class="form-row">
+        <input id="taskAssignee" class="input" placeholder="Assignee (name)">
+        <input id="taskColor" type="color" class="input" value="#3B82F6">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn ghost" id="modalCancel">Cancel</button>
+        <button class="btn primary" id="modalSave">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Data model & persistence ---------- */
+    const STORAGE_KEY = 'kanban_v1';
+
+    const defaultBoard = {
+      columns: [
+        { id: genId(), title: 'Backlog', collapsed:false, cards: [
+          { id: genId(), title:'Design landing hero', desc:'Create hero with gradient + CTA', assignee:'Aria', color:'#6EE7B7' },
+          { id: genId(), title:'Set up analytics', desc:'Add GA4 + events', assignee:'Sam', color:'#FDE68A' }
+        ]},
+        { id: genId(), title: 'In Progress', collapsed:false, cards:[{ id: genId(), title:'Build API endpoints', desc:'Auth + CRUD', assignee:'Dev', color:'#C7A2FF' }]},
+        { id: genId(), title: 'Review', collapsed:false, cards:[]},
+        { id: genId(), title: 'Done', collapsed:false, cards:[]}
+      ]
+    };
+
+    let boardState = load() || defaultBoard;
+    let draggingCard = null;
+    let dragOriginColumn = null;
+    let currentEdit = null; // { columnId, cardId } or null
+
+    const boardEl = document.getElementById('board');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDesc = document.getElementById('taskDesc');
+    const taskAssignee = document.getElementById('taskAssignee');
+    const taskColor = document.getElementById('taskColor');
+
+    /* ---------- init ---------- */
+    renderBoard();
+
+    // Events
+    document.getElementById('addColumnBtn').addEventListener('click', createColumnPrompt);
+    document.getElementById('saveBtn').addEventListener('click', () => { save(); toast('Board saved') });
+    document.getElementById('quickAdd').addEventListener('click', () => { openModalForNew(); });
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    document.getElementById('modalSave').addEventListener('click', saveModal);
+    document.getElementById('search').addEventListener('input', (e)=> renderBoard(e.target.value.trim()));
+
+    /* ---------- Helper functions ---------- */
+    function genId(prefix='id'){
+      return prefix + '_' + Math.random().toString(36).slice(2,9);
+    }
+
+    function load(){
+      try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null }catch(e){return null}
+    }
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(boardState)); }
+
+    function toast(msg){
+      const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.bottom='28px';
+      t.style.background='#0f172a'; t.style.color='white'; t.style.padding='10px 14px'; t.style.borderRadius='12px'; t.style.boxShadow='0 12px 40px rgba(2,6,23,0.3)'; t.style.zIndex=90; t.style.opacity='0'; t.style.transition='opacity .16s ease, bottom .2s ease';
+      document.body.appendChild(t);
+      requestAnimationFrame(()=>{ t.style.opacity='1'; t.style.bottom='36px' });
+      setTimeout(()=>{ t.style.opacity='0'; t.style.bottom='28px'; setTimeout(()=>t.remove(),260) },1500);
+    }
+
+    /* ---------- Render ---------- */
+    function renderBoard(filter=''){
+      boardEl.innerHTML = '';
+      for(const col of boardState.columns){
+        const colEl = createColumnElement(col, filter);
+        boardEl.appendChild(colEl);
+      }
+      const addCol = document.createElement('div'); addCol.className='add-column fade-in'; addCol.innerHTML = '<button class="btn" id="addNewCol">+ Add new column</button>';
+      boardEl.appendChild(addCol);
+      document.getElementById('addNewCol').addEventListener('click', createColumnPrompt);
+    }
+
+    function createColumnElement(column, filter){
+      const el = document.createElement('div'); el.className='column fade-in'; el.dataset.colId = column.id;
+
+      const head = document.createElement('div'); head.className='col-head';
+      const left = document.createElement('div');
+      const title = document.createElement('div'); title.className='col-title'; title.textContent=column.title;
+      const meta = document.createElement('div'); meta.className='col-meta'; meta.textContent = column.cards.length + ' tasks';
+      left.appendChild(title); left.appendChild(meta);
+
+      const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px';
+      const collapseBtn = document.createElement('button'); collapseBtn.className='btn ghost'; collapseBtn.textContent = column.collapsed ? 'Expand' : 'Collapse';
+      collapseBtn.addEventListener('click', ()=>{ column.collapsed = !column.collapsed; save(); renderBoard(document.getElementById('search').value); });
+      const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='+ Card'; addBtn.addEventListener('click', ()=>openModalForNew(column.id));
+      const menuBtn = document.createElement('button'); menuBtn.className='btn ghost'; menuBtn.textContent='⋯'; menuBtn.addEventListener('click', ()=>{ if(confirm('Delete column "'+column.title+'"? This will remove all cards.')){ boardState.columns = boardState.columns.filter(c=>c.id!==column.id); save(); renderBoard(); } });
+
+      actions.appendChild(collapseBtn); actions.appendChild(addBtn); actions.appendChild(menuBtn);
+
+      head.appendChild(left); head.appendChild(actions);
+      el.appendChild(head);
+
+      const cardsWrap = document.createElement('div'); cardsWrap.className='cards'; cardsWrap.dataset.colId = column.id;
+      if(column.collapsed) cardsWrap.classList.add('col-collapsed');
+
+      // Drag events
+      cardsWrap.addEventListener('dragenter', (e)=>{ e.preventDefault(); cardsWrap.classList.add('drop-target'); });
+      cardsWrap.addEventListener('dragover', (e)=>{ e.preventDefault(); });
+      cardsWrap.addEventListener('dragleave', (e)=>{ cardsWrap.classList.remove('drop-target'); });
+      cardsWrap.addEventListener('drop', (e)=>{ e.preventDefault(); cardsWrap.classList.remove('drop-target'); onDropToColumn(column.id); });
+
+      // filter cards
+      const filtered = column.cards.filter(card => {
+        if(!filter) return true;
+        const f = filter.toLowerCase();
+        return (card.title||'').toLowerCase().includes(f) || (card.desc||'').toLowerCase().includes(f) || (card.assignee||'').toLowerCase().includes(f);
+      });
+
+      for(const card of filtered){
+        const cardEl = document.createElement('div'); cardEl.className='card'; cardEl.draggable = true; cardEl.dataset.cardId = card.id; cardEl.style.borderLeftColor = card.color || 'transparent';
+        cardEl.innerHTML = `<div class="card-title">${escapeHtml(card.title)}</div><div class="card-meta"><div class="small">${escapeHtml(card.assignee||'')}</div><div class="muted">${escapeHtml(card.desc||'')}</div></div>`;
+
+        // drag handlers
+        cardEl.addEventListener('dragstart', (ev)=>{ draggingCard = card; dragOriginColumn = column.id; cardEl.classList.add('dragging'); setTimeout(()=>cardEl.classList.add('invisible'), 10); });
+        cardEl.addEventListener('dragend', ()=>{ draggingCard=null; dragOriginColumn=null; cardEl.classList.remove('dragging'); cardEl.classList.remove('invisible'); renderBoard(document.getElementById('search').value); save(); });
+
+        // click to edit
+        cardEl.addEventListener('dblclick', ()=> openModalForEdit(column.id, card.id));
+
+        // quick actions on hover
+        const act = document.createElement('div'); act.style.display='flex'; act.style.gap='6px'; act.style.justifyContent='flex-end';
+        const editBtn = document.createElement('button'); editBtn.className='btn ghost'; editBtn.style.padding='6px 8px'; editBtn.textContent='Edit'; editBtn.addEventListener('click',(e)=>{ e.stopPropagation(); openModalForEdit(column.id, card.id)});
+        const delBtn = document.createElement('button'); delBtn.className='btn'; delBtn.style.padding='6px 8px'; delBtn.textContent='Delete'; delBtn.addEventListener('click',(e)=>{ e.stopPropagation(); if(confirm('Delete task "'+card.title+'"?')){ column.cards = column.cards.filter(c=>c.id!==card.id); save(); renderBoard(); } });
+        act.appendChild(editBtn); act.appendChild(delBtn);
+        cardEl.appendChild(act);
+
+        cardsWrap.appendChild(cardEl);
+      }
+
+      el.appendChild(cardsWrap);
+      return el;
+    }
+
+    /* ---------- Drag/drop logic ---------- */
+    function onDropToColumn(targetColId){
+      if(!draggingCard) return;
+      if(!dragOriginColumn) return;
+      if(dragOriginColumn === targetColId) return; // for now don't reorder inside same col
+
+      // remove from origin
+      const origin = boardState.columns.find(c=>c.id===dragOriginColumn);
+      origin.cards = origin.cards.filter(c=>c.id!==draggingCard.id);
+
+      // push to target
+      const target = boardState.columns.find(c=>c.id===targetColId);
+      target.cards.push(draggingCard);
+
+      save(); renderBoard(document.getElementById('search').value);
+      toast('Moved "'+draggingCard.title+'" to '+target.title);
+    }
+
+    /* ---------- Modal actions ---------- */
+    function openModalForNew(columnId=null){
+      currentEdit = { columnId, cardId:null };
+      modalTitle.textContent = columnId ? 'New task in "'+(boardState.columns.find(c=>c.id===columnId)||{}).title+'"' : 'New task';
+      taskTitle.value=''; taskDesc.value=''; taskAssignee.value=''; taskColor.value='#3B82F6';
+      showModal();
+    }
+    function openModalForEdit(columnId, cardId){
+      currentEdit = { columnId, cardId };
+      const col = boardState.columns.find(c=>c.id===columnId);
+      const card = col.cards.find(c=>c.id===cardId);
+      modalTitle.textContent = 'Edit task';
+      taskTitle.value = card.title; taskDesc.value = card.desc||''; taskAssignee.value = card.assignee||''; taskColor.value = card.color||'#3B82F6';
+      showModal();
+    }
+    function showModal(){ modal.style.display='flex'; taskTitle.focus(); }
+    function closeModal(){ modal.style.display='none'; currentEdit=null; }
+
+    function saveModal(){
+      const title = taskTitle.value.trim(); if(!title) return alert('Please add a title');
+      const desc = taskDesc.value.trim(); const assignee = taskAssignee.value.trim(); const color = taskColor.value;
+      if(currentEdit && currentEdit.cardId){
+        const col = boardState.columns.find(c=>c.id===currentEdit.columnId);
+        const card = col.cards.find(c=>c.id===currentEdit.cardId);
+        card.title = title; card.desc = desc; card.assignee = assignee; card.color = color;
+        toast('Task updated');
+      } else {
+        const colId = currentEdit && currentEdit.columnId ? currentEdit.columnId : boardState.columns[0].id;
+        const col = boardState.columns.find(c=>c.id===colId);
+        col.cards.push({ id: genId(), title, desc, assignee, color });
+        toast('Task added');
+      }
+      save(); closeModal(); renderBoard(document.getElementById('search').value);
+    }
+
+    // close modal on backdrop click
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+    /* ---------- Column creation ---------- */
+    function createColumnPrompt(){
+      const name = prompt('Column name:'); if(!name) return; boardState.columns.push({ id:genId(), title:name, collapsed:false, cards:[] }); save(); renderBoard();
+    }
+
+    /* ---------- Utilities ---------- */
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // simple keyboard shortcut: n to create a new card
+    document.addEventListener('keydown', (e)=>{
+      if(e.key.toLowerCase()==='n' && !modal.style.display){ openModalForNew(); }
+    });
+
+    // Clean up: allow reorder inside a column by clicking insert position
+    // Bonus: double click on empty column area to add card
+    boardEl.addEventListener('dblclick',(e)=>{
+      const container = e.target.closest('[data-col-id]');
+      if(container){ const colId = container.dataset.colId; openModalForNew(colId); }
+    });
+
+    // small: allow export of board
+    function exportBoard(){
+      const blob = new Blob([JSON.stringify(boardState, null, 2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='kanban-board.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // add context menu on save button to export
+    document.getElementById('saveBtn').addEventListener('contextmenu', (e)=>{ e.preventDefault(); exportBoard(); toast('Exported board JSON'); });
+
+  </script>
+</body>
+</html>

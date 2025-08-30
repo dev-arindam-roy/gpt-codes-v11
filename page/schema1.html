@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Schema Designer</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+h1 { text-align: center; margin-bottom: 20px; }
+.container { display: flex; gap: 20px; flex-wrap: wrap; }
+.form-container, .canvas-container { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex: 1; min-width: 350px; }
+input, select { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+button { padding: 10px 15px; margin-top: 10px; cursor: pointer; border: none; border-radius: 5px; background-color: #007bff; color: #fff; }
+button:hover { background-color: #0056b3; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #007bff; color: #fff; }
+#schemaCanvas div { margin: 10px 0; padding: 10px; border: 2px solid #007bff; border-radius: 8px; background: #e9f0ff; }
+</style>
+</head>
+<body>
+
+<h1>Advanced Schema Designer</h1>
+<div class="container">
+    <div class="form-container">
+        <h2>Create Table</h2>
+        <input type="text" id="tableName" placeholder="Table Name">
+        <h3>Add Field</h3>
+        <input type="text" id="fieldName" placeholder="Field Name">
+        <select id="fieldType">
+            <option value="INT">INT</option>
+            <option value="VARCHAR">VARCHAR</option>
+            <option value="TEXT">TEXT</option>
+            <option value="DATE">DATE</option>
+            <option value="BOOLEAN">BOOLEAN</option>
+        </select>
+        <input type="text" id="fieldDesc" placeholder="Field Description">
+        <button onclick="addField()">Add Field</button>
+        <button onclick="addTable()">Add Table</button>
+
+        <h3>Current Table Fields</h3>
+        <div id="fieldsList"></div>
+
+        <button onclick="exportHTML()">Export HTML</button>
+        <button onclick="exportSVG()">Export SVG</button>
+    </div>
+
+    <div class="canvas-container">
+        <h2>Schema Visualization</h2>
+        <div id="schemaCanvas"></div>
+    </div>
+</div>
+
+<script>
+let currentFields = [];
+let tables = [];
+
+function addField() {
+    const name = document.getElementById('fieldName').value.trim();
+    const type = document.getElementById('fieldType').value;
+    const desc = document.getElementById('fieldDesc').value.trim();
+    if (!name) { alert("Field name is required!"); return; }
+    currentFields.push({ name, type, desc });
+    renderFields();
+    document.getElementById('fieldName').value = '';
+    document.getElementById('fieldDesc').value = '';
+}
+
+function renderFields() {
+    const container = document.getElementById('fieldsList');
+    if(currentFields.length === 0) { container.innerHTML = '<i>No fields added yet.</i>'; return; }
+    let html = "<table><tr><th>Field Name</th><th>Type</th><th>Description</th></tr>";
+    currentFields.forEach(f => {
+        html += `<tr><td>${f.name}</td><td>${f.type}</td><td>${f.desc}</td></tr>`;
+    });
+    html += "</table>";
+    container.innerHTML = html;
+}
+
+function addTable() {
+    const tableName = document.getElementById('tableName').value.trim();
+    if (!tableName) { alert("Table name is required!"); return; }
+    if (currentFields.length === 0) { alert("Add at least one field!"); return; }
+    tables.push({ name: tableName, fields: [...currentFields] });
+    currentFields = [];
+    document.getElementById('tableName').value = '';
+    renderFields();
+    renderSchemaCanvas();
+}
+
+function renderSchemaCanvas() {
+    const canvas = document.getElementById('schemaCanvas');
+    canvas.innerHTML = '';
+    tables.forEach(table => {
+        let div = document.createElement('div');
+        let innerHTML = `<strong>${table.name}</strong><ul>`;
+        table.fields.forEach(f => {
+            innerHTML += `<li>${f.name} (${f.type}) - ${f.desc}</li>`;
+        });
+        innerHTML += '</ul>';
+        div.innerHTML = innerHTML;
+        canvas.appendChild(div);
+    });
+}
+
+function exportHTML() {
+    let htmlContent = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Schema Export</title></head><body>";
+    tables.forEach(t => {
+        htmlContent += `<h2>${t.name}</h2><table border="1" cellpadding="5" cellspacing="0"><tr><th>Field</th><th>Type</th><th>Description</th></tr>`;
+        t.fields.forEach(f => {
+            htmlContent += `<tr><td>${f.name}</td><td>${f.type}</td><td>${f.desc}</td></tr>`;
+        });
+        htmlContent += "</table>";
+    });
+    htmlContent += "</body></html>";
+    downloadFile('schema.html', htmlContent);
+}
+
+function exportSVG() {
+    let height = tables.reduce((sum,t)=>sum + t.fields.length*25 + 40, 20);
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${height}">`;
+    let y = 20;
+    tables.forEach(t => {
+        let tableHeight = t.fields.length*25 + 30;
+        svg += `<rect x="10" y="${y}" width="780" height="${tableHeight}" fill="#e9f0ff" stroke="#007bff" stroke-width="2" rx="10"/>`;
+        svg += `<text x="20" y="${y+20}" font-size="16" font-weight="bold" fill="#007bff">${t.name}</text>`;
+        t.fields.forEach((f,i) => {
+            svg += `<text x="30" y="${y+45+i*25}" font-size="14">${f.name} (${f.type}) - ${f.desc}</text>`;
+        });
+        y += tableHeight + 20;
+    });
+    svg += "</svg>";
+    downloadFile('schema.svg', svg, 'image/svg+xml');
+}
+
+function downloadFile(filename, content, type="text/html") {
+    const blob = new Blob([content], {type});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+}
+</script>
+
+</body>
+</html>

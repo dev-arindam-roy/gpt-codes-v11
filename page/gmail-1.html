@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gmail-like UI with Double Sidebar — Bootstrap 5</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root{
+      --iconbar-width: 72px;
+      --sidebar-width: 220px;
+      --accent: #1a73e8;
+      --muted: #6c757d;
+      --bg: #f7f9fc;
+    }
+    body{
+      background: var(--bg);
+      height:100vh;
+      overflow:hidden;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .app-shell{
+      height:100vh;
+      display:flex;
+    }
+    .iconbar{
+      width:var(--iconbar-width);
+      background:#fff;
+      border-right:1px solid #e6eef8;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:0.5rem 0;
+      gap:0.6rem;
+    }
+    .iconbar .icon-btn{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+    .iconbar .icon-btn.active{background:rgba(26,115,232,0.08);color:var(--accent);border-left:4px solid var(--accent);border-top-right-radius:8px;border-bottom-right-radius:8px}
+    .sidebar{
+      width:var(--sidebar-width);
+      background: #fff;
+      border-right: 1px solid #e6eef8;
+      padding:1rem;
+      overflow:auto;
+    }
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .topbar{
+      background:#fff;
+      border-bottom:1px solid #e6eef8;
+      padding:0.5rem 1rem;
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+    }
+    .content{
+      display:flex;
+      flex:1;
+      overflow:hidden;
+    }
+    .mail-list{
+      width:420px;
+      border-right:1px solid #e6eef8;
+      overflow:auto;
+      background:#fff;
+    }
+    .mail-view{
+      flex:1;
+      overflow:auto;
+      padding:1rem;
+      background:linear-gradient(180deg,#fff,#fbfdff);
+    }
+    .compose-btn{
+      background:var(--accent);
+      color:#fff;
+      width:100%;
+      border-radius:28px;
+      padding:10px 14px;
+      font-weight:600;
+      box-shadow:0 6px 18px rgba(26,115,232,0.12);
+    }
+    .folder-item{cursor:pointer}
+    .mail-item{cursor:pointer}
+    .mail-item:hover{background:#fbfcff}
+    .avatar{
+      width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#dee9ff;color:var(--accent);font-weight:600
+    }
+    .small-muted{color:var(--muted);font-size:13px}
+    .menu-list li.active{background:linear-gradient(90deg, rgba(26,115,232,0.06), transparent);border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="iconbar" role="navigation" aria-label="Main icons">
+      <button class="btn btn-light icon-btn" data-key="menu" title="Menu"><i class="bi bi-list"></i></button>
+      <button class="btn btn-light icon-btn" data-key="inbox" title="Inbox"><i class="bi bi-inbox"></i></button>
+      <button class="btn btn-light icon-btn" data-key="starred" title="Starred"><i class="bi bi-star"></i></button>
+      <button class="btn btn-light icon-btn" data-key="sent" title="Sent"><i class="bi bi-send"></i></button>
+      <button class="btn btn-light icon-btn" data-key="drafts" title="Drafts"><i class="bi bi-file-earmark-text"></i></button>
+    </div>
+
+    <aside class="sidebar" aria-label="Navigation menu">
+      <div class="mb-3">
+        <button class="compose-btn d-flex align-items-center gap-2" id="composeBtn">
+          <i class="bi bi-pencil-square"></i>
+          <span>Compose</span>
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <div class="small-muted mb-2" id="menuTitle">Mail folders</div>
+        <div id="menuContainer">
+          <!-- menus get injected here by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="input-group" style="max-width:720px;">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="search" class="form-control" placeholder="Search mail">
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <button class="btn btn-light" id="refreshBtn" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+          <div class="avatar">AR</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <section class="mail-list p-2">
+          <div class="small-muted">Primary</div>
+          <div id="messagesContainer" class="mt-2">
+            <!-- optional: messages will appear here when selected -->
+          </div>
+        </section>
+        <section class="mail-view">
+          <h5 id="viewSubject">Welcome</h5>
+          <p id="viewBody">Click folders from the sidebar to see messages (demo).</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Dynamic double-sidebar logic
+    document.addEventListener('DOMContentLoaded', function () {
+      // Define menus for each icon key
+      const menus = {
+        menu: [
+          {icon:'bi-envelope', label:'All Mail'},
+          {icon:'bi-exclamation-triangle', label:'Spam'},
+          {icon:'bi-trash', label:'Trash'}
+        ],
+        inbox: [
+          {icon:'bi-inbox', label:'Inbox', badge:3},
+          {icon:'bi-star', label:'Starred'},
+          {icon:'bi-clock-history', label:'Snoozed'},
+          {icon:'bi-flag', label:'Important'},
+          {icon:'bi-person', label:'Social'},
+        ],
+        starred: [
+          {icon:'bi-star', label:'Starred'},
+          {icon:'bi-bookmark', label:'Following'},
+          {icon:'bi-award', label:'Priority'}
+        ],
+        sent: [
+          {icon:'bi-send', label:'Sent'},
+          {icon:'bi-arrow-return-right', label:'Scheduled'}
+        ],
+        drafts: [
+          {icon:'bi-file-earmark-text', label:'Drafts'},
+          {icon:'bi-journal', label:'Templates'}
+        ]
+      };
+
+      const menuContainer = document.getElementById('menuContainer');
+      const menuTitle = document.getElementById('menuTitle');
+      const messagesContainer = document.getElementById('messagesContainer');
+
+      const iconBtns = Array.from(document.querySelectorAll('.iconbar .icon-btn'));
+
+      function renderMenu(key) {
+        const items = menus[key] || [];
+        menuContainer.innerHTML = '';
+        const ul = document.createElement('ul');
+        ul.className = 'list-unstyled ps-0 menu-list';
+
+        items.forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'mb-1 folder-item d-flex align-items-center justify-content-between p-1';
+          li.tabIndex = 0;
+          const left = document.createElement('div');
+          left.innerHTML = `<i class="bi ${item.icon} me-2"></i> ${item.label}`;
+          li.appendChild(left);
+
+          if (item.badge) {
+            const b = document.createElement('span');
+            b.className = 'badge bg-primary rounded-pill';
+            b.textContent = item.badge;
+            li.appendChild(b);
+          }
+
+          // click handler for menu item
+          li.addEventListener('click', function () {
+            // highlight active menu item
+            ul.querySelectorAll('li').forEach(n => n.classList.remove('active'));
+            li.classList.add('active');
+
+            // demo behavior: load fake messages for this folder
+            loadMessagesForFolder(item.label);
+          });
+
+          // keyboard support: Enter to activate
+          li.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') li.click();
+          });
+
+          ul.appendChild(li);
+        });
+
+        menuContainer.appendChild(ul);
+        // update title (human friendly)
+        menuTitle.textContent = (key === 'menu') ? 'More' : key.charAt(0).toUpperCase() + key.slice(1);
+      }
+
+      function setActiveIcon(key) {
+        iconBtns.forEach(btn => {
+          if (btn.dataset.key === key) {
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.classList.remove('active');
+            btn.removeAttribute('aria-pressed');
+          }
+        });
+      }
+
+      // simple demo loader for messages when menu item clicked
+      function loadMessagesForFolder(folderName) {
+        messagesContainer.innerHTML = '';
+        const h = document.createElement('div');
+        h.className = 'small-muted mb-2';
+        h.textContent = `Showing: ${folderName}`;
+        messagesContainer.appendChild(h);
+
+        // demo messages
+        for (let i = 1; i <= 4; i++) {
+          const card = document.createElement('div');
+          card.className = 'card mb-2 p-2';
+          card.innerHTML = `<div style="font-weight:600">${folderName} message ${i}</div><div class="small-muted">This is a sample snippet for ${folderName}.</div>`;
+          messagesContainer.appendChild(card);
+        }
+      }
+
+      // wire icon buttons
+      iconBtns.forEach(btn => {
+        btn.addEventListener('click', function () {
+          const key = btn.dataset.key;
+          setActiveIcon(key);
+          renderMenu(key);
+          // focus first menu item if exists
+          setTimeout(() => {
+            const first = menuContainer.querySelector('li');
+            if (first) { first.focus(); }
+          }, 0);
+        });
+
+        // keyboard: Enter/Space to activate
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            btn.click();
+          }
+        });
+      });
+
+      // initial state
+      const defaultKey = 'inbox';
+      setActiveIcon(defaultKey);
+      renderMenu(defaultKey);
+      // pre-load first folder messages
+      setTimeout(() => {
+        const firstMenuItem = menuContainer.querySelector('li');
+        if (firstMenuItem) firstMenuItem.click();
+      }, 50);
+
+      // refresh button demo
+      document.getElementById('refreshBtn').addEventListener('click', function () {
+        this.classList.add('rotating');
+        setTimeout(() => this.classList.remove('rotating'), 600);
+      });
+
+      // compose button demo
+      document.getElementById('composeBtn').addEventListener('click', function () {
+        alert('Compose (demo)');
+      });
+    });
+  </script>
+</body>
+</html>

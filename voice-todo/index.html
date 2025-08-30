@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice To-Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+    }
+    #start-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #fff;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎤 Voice To-Do List</h1>
+<button id="start-btn">Start Listening</button>
+<ul id="todo-list"></ul>
+
+<script>
+  const startBtn = document.getElementById('start-btn');
+  const todoList = document.getElementById('todo-list');
+
+  // Check browser support
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Your browser does not support Speech Recognition.");
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+
+  startBtn.addEventListener('click', () => {
+    recognition.start();
+    startBtn.innerText = 'Listening... 🎤';
+  });
+
+  recognition.onresult = function(event) {
+    const transcript = event.results[0][0].transcript.trim();
+    addTodo(transcript);
+    startBtn.innerText = 'Start Listening';
+  };
+
+  recognition.onerror = function(event) {
+    console.error("Speech recognition error:", event.error);
+    startBtn.innerText = 'Start Listening';
+  };
+
+  function addTodo(text) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    todoList.appendChild(li);
+  }
+</script>
+
+</body>
+</html>

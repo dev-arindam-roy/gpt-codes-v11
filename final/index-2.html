@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Ultimate ToDo UI</title>
+  <link href="./assets/bootstrap.min.css" rel="stylesheet">
+  <link href="./assets/style.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="container py-3">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <h1>Ultimate ToDo UI</h1>
+      </div>
+      <div class="col-md-6 text-end">
+        <div id="todoFileName" class="mb-2 fw-bold"></div>
+        <button type="button" id="loadExistingToDo" class="btn btn-primary">Load Existing ToDo</button>
+        <button type="button" id="logout" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="row mb-3 g-2">
+      <div class="col-md-4">
+        <input type="text" id="searchBox" class="form-control" placeholder="Search todos...">
+      </div>
+      <div class="col-md-4">
+        <select id="filterPriority" class="form-select">
+          <option value="">Filter by Priority</option>
+          <option value="Urgent">Urgent</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Normal">Normal</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <select id="filterStatus" class="form-select">
+          <option value="">Filter by Status</option>
+          <option value="done">Done</option>
+          <option value="not_done">Not Done</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <button type="button" id="addNewToDo" class="btn btn-success">Add ToDo</button>
+      <button type="button" id="deleteSelectedToDos" class="btn btn-warning" disabled>Delete Selected</button>
+      <button type="button" id="deleteAllToDos" class="btn btn-danger" disabled>Delete All</button>
+    </div>
+
+    <div id="todoBucketContainer" class="mt-3"></div>
+  </div>
+
+  <!-- Modal::Create New / Open File -->
+  <div class="modal fade" id="fileCreateOpenModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header text-center">
+          <h5 class="modal-title w-100">Ultimate ToDo UI</h5>
+        </div>
+        <div class="modal-body text-center">
+          <button type="button" id="createNewFile" class="btn btn-primary w-100 mb-2">Create New File</button>
+          <button type="button" id="openExistingFile" class="btn btn-primary w-100">Open Existing File</button>
+        </div>
+        <div class="modal-footer text-center">
+          <small>By: Arindam Roy</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal::Add Edit ToDos -->
+  <div class="modal fade" id="addEditModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add ToDo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating mb-3">
+            <input type="text" class="form-control" id="todoTitle" maxlength="120" minlength="3" placeholder="ToDo Title">
+            <label for="todoTitle">ToDo Title</label>
+          </div>
+          <div class="form-floating mb-3">
+            <textarea class="form-control" id="todoDescription" maxlength="260" placeholder="Description..."></textarea>
+            <label for="todoDescription">Description</label>
+          </div>
+          <div class="form-floating mb-3">
+            <select class="form-select" id="todoPriority">
+              <option value="Normal" selected>Normal</option>
+              <option value="Urgent">Urgent</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <label for="todoPriority">Priority</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="createNewTodo" class="btn btn-primary" disabled>Add</button>
+          <button type="button" id="cancelNewTodo" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      let todoBucket = [];
+      let todoFileHandler = null;
+      let todoSessionStorageKey = '_ultimate_todo_';
+
+      const _fileCreateOpenModal = document.getElementById('fileCreateOpenModal');
+      const _addEditToDoModal = document.getElementById('addEditModal');
+      const _createNewFileBtn = document.getElementById('createNewFile');
+      const _openExistingFileBtn = document.getElementById('openExistingFile');
+      const _todoBucketContainer = document.getElementById('todoBucketContainer');
+      const _addNewToDoBtn = document.getElementById('addNewToDo');
+      const _deleteAllToDosBtn = document.getElementById('deleteAllToDos');
+      const _deleteSelectedToDosBtn = document.getElementById('deleteSelectedToDos');
+      const _todoTitle = document.getElementById('todoTitle');
+      const _todoDescription = document.getElementById('todoDescription');
+      const _todoPriority = document.getElementById('todoPriority');
+      const _createNewTodoBtn = document.getElementById('createNewTodo');
+      const _loadExistingToDoBtn = document.getElementById('loadExistingToDo');
+      const _logoutBtn = document.getElementById('logout');
+      const _todoFileName = document.getElementById('todoFileName');
+
+      const _searchBox = document.getElementById('searchBox');
+      const _filterPriority = document.getElementById('filterPriority');
+      const _filterStatus = document.getElementById('filterStatus');
+
+      let _fileModal = new bootstrap.Modal(_fileCreateOpenModal);
+      let _todoModal = new bootstrap.Modal(_addEditToDoModal);
+
+      function loadFileModal() {
+        if (sessionStorage.getItem(todoSessionStorageKey) && getToDoFileName()) {
+          _fileModal.hide();
+        } else {
+          _fileModal.show();
+        }
+      }
+
+      function setFileModal() {
+        sessionStorage.setItem(todoSessionStorageKey, true);
+      }
+
+      function getToDoFileName() {
+        return sessionStorage.getItem(todoSessionStorageKey + '_file_name_');
+      }
+
+      function setToDoFileName(fileName) {
+        sessionStorage.setItem(todoSessionStorageKey + '_file_name_', fileName);
+      }
+
+      function removeToDoFileName() {
+        sessionStorage.removeItem(todoSessionStorageKey + '_file_name_');
+      }
+
+      function generateFileName(prefix = "ultimate_todo", format = "json") {
+        const now = new Date();
+        const parts = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0'),
+          String(now.getHours()).padStart(2, '0'),
+          String(now.getMinutes()).padStart(2, '0'),
+          String(now.getSeconds()).padStart(2, '0')
+        ];
+        return `${prefix}_${parts.join('_')}.${format}`;
+      }
+
+      function saveToDos() {
+        sessionStorage.setItem(todoSessionStorageKey + '_file_content_', JSON.stringify(todoBucket));
+        autoSaveToDos();
+      }
+
+      function getToDos() {
+        let data = sessionStorage.getItem(todoSessionStorageKey + '_file_content_');
+        if (data) {
+          todoBucket = JSON.parse(data);
+        }
+      }
+
+      async function autoSaveToDos() {
+        if (!todoFileHandler) return;
+        try {
+          const writable = await todoFileHandler.createWritable();
+          await writable.write(JSON.stringify(todoBucket, null, 2));
+          await writable.close();
+        } catch (err) {
+          console.warn('Auto-save failed:', err);
+        }
+      }
+
+      function updateDeleteSelectedButton() {
+        const selected = document.querySelectorAll('.todo-select:checked').length;
+        _deleteSelectedToDosBtn.disabled = selected === 0;
+      }
+
+      function renderTodos() {
+        _todoFileName.innerHTML = getToDoFileName() || '';
+        _todoBucketContainer.innerHTML = '';
+        getToDos();
+
+        const searchQuery = _searchBox.value.toLowerCase();
+        const priorityFilter = _filterPriority.value;
+        const statusFilter = _filterStatus.value;
+
+        let filteredTodos = todoBucket
+          .map((todo, realIndex) => ({ ...todo, realIndex }))
+          .filter(todo => {
+            let matchesSearch = todo.title.toLowerCase().includes(searchQuery) ||
+              todo.description.toLowerCase().includes(searchQuery);
+            let matchesPriority = priorityFilter ? todo.priority === priorityFilter : true;
+            let matchesStatus = statusFilter ?
+              (statusFilter === 'done' ? todo.status : !todo.status) : true;
+            return matchesSearch && matchesPriority && matchesStatus;
+          });
+
+        if (filteredTodos.length) {
+          _deleteAllToDosBtn.disabled = false;
+          filteredTodos.forEach(todo => {
+            const todoHolder = document.createElement('div');
+            todoHolder.classList.add('todo-holder', 'border', 'p-2', 'mb-2');
+            todoHolder.innerHTML = `
+              <div class="form-check">
+                <input class="form-check-input todo-select" type="checkbox" data-real-index="${todo.realIndex}">
+                <label class="form-check-label w-100">
+                  <h5 class="${todo.status ? 'text-decoration-line-through' : ''} todo-title" data-real-index="${todo.realIndex}">
+                    ${todo.title} 
+                    <span class="badge bg-info todo-priority" style="cursor:pointer;" data-real-index="${todo.realIndex}">
+                      ${todo.priority}
+                    </span>
+                  </h5>
+                  <p class="todo-description" data-real-index="${todo.realIndex}">${todo.description}</p>
+                  <small>${new Date(todo.timestamp).toLocaleString()}</small>
+                </label>
+              </div>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-success is-done" data-real-index="${todo.realIndex}">
+                  ${todo.status ? 'Undo' : 'Done'}
+                </button>
+                <button class="btn btn-sm btn-danger delete-todo" data-real-index="${todo.realIndex}">Delete</button>
+              </div>
+            `;
+            _todoBucketContainer.appendChild(todoHolder);
+
+            // Toggle done/undo
+            todoHolder.querySelector('.is-done').addEventListener('click', (event) => {
+              const idx = parseInt(event.target.dataset.realIndex, 10);
+              todoBucket[idx].status = !todoBucket[idx].status;
+              saveToDos();
+              renderTodos();
+            });
+
+            // Delete todo
+            todoHolder.querySelector('.delete-todo').addEventListener('click', (event) => {
+              const idx = parseInt(event.target.dataset.realIndex, 10);
+              todoBucket.splice(idx, 1);
+              saveToDos();
+              renderTodos();
+            });
+
+            // Checkbox selection
+            todoHolder.querySelector('.todo-select').addEventListener('change', updateDeleteSelectedButton);
+
+            // Inline edit: Title
+            todoHolder.querySelector('.todo-title').addEventListener('click', (e) => {
+              if (e.target.classList.contains('todo-priority')) return;
+              const idx = parseInt(e.target.dataset.realIndex, 10);
+              const originalValue = todoBucket[idx].title;
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'form-control';
+              input.value = originalValue;
+              e.target.replaceWith(input);
+              input.focus();
+
+              const saveChange = () => {
+                todoBucket[idx].title = input.value.trim() || originalValue;
+                saveToDos();
+                renderTodos();
+              };
+
+              const cancelChange = () => renderTodos();
+
+              input.addEventListener('blur', saveChange);
+              input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') saveChange();
+                if (ev.key === 'Escape') cancelChange();
+              });
+            });
+
+            // Inline edit: Description
+            todoHolder.querySelector('.todo-description').addEventListener('click', (e) => {
+              const idx = parseInt(e.target.dataset.realIndex, 10);
+              const originalValue = todoBucket[idx].description;
+              const textarea = document.createElement('textarea');
+              textarea.className = 'form-control';
+              textarea.value = originalValue;
+              e.target.replaceWith(textarea);
+              textarea.focus();
+
+              const saveChange = () => {
+                todoBucket[idx].description = textarea.value.trim() || originalValue;
+                saveToDos();
+                renderTodos();
+              };
+
+              const cancelChange = () => renderTodos();
+
+              textarea.addEventListener('blur', saveChange);
+              textarea.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') saveChange();
+                if (ev.key === 'Escape') cancelChange();
+              });
+            });
+
+            // Inline edit: Priority
+            todoHolder.querySelector('.todo-priority').addEventListener('click', (e) => {
+              const idx = parseInt(e.target.dataset.realIndex, 10);
+              const select = document.createElement('select');
+              select.className = 'form-select form-select-sm';
+              ['Urgent', 'High', 'Medium', 'Normal', 'Low'].forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                if (todoBucket[idx].priority === p) opt.selected = true;
+                select.appendChild(opt);
+              });
+              e.target.replaceWith(select);
+              select.focus();
+
+              const saveChange = () => {
+                todoBucket[idx].priority = select.value;
+                saveToDos();
+                renderTodos();
+              };
+
+              const cancelChange = () => renderTodos();
+
+              select.addEventListener('blur', saveChange);
+              select.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') saveChange();
+                if (ev.key === 'Escape') cancelChange();
+              });
+            });
+
+          });
+        } else {
+          _deleteAllToDosBtn.disabled = true;
+          _deleteSelectedToDosBtn.disabled = true;
+        }
+      }
+
+      function resetTodoForm() {
+        _todoTitle.value = '';
+        _todoDescription.value = '';
+        _todoPriority.value = 'Normal';
+        _createNewTodoBtn.disabled = true;
+      }
+
+      _createNewFileBtn.onclick = async () => {
+        try {
+          todoFileHandler = await window.showSaveFilePicker({
+            suggestedName: generateFileName(),
+            types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }]
+          });
+          setToDoFileName(todoFileHandler.name);
+          setFileModal();
+          todoBucket = [];
+          saveToDos();
+          renderTodos();
+          _fileModal.hide();
+        } catch (err) {
+          console.warn('File creation error:', err);
+        }
+      };
+
+      async function openFile() {
+        try {
+          [todoFileHandler] = await window.showOpenFilePicker({
+            types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }]
+          });
+          const file = await todoFileHandler.getFile();
+          const content = await file.text();
+          todoBucket = JSON.parse(content);
+          setToDoFileName(todoFileHandler.name);
+          setFileModal();
+          saveToDos();
+          renderTodos();
+          _fileModal.hide();
+        } catch (err) {
+          console.warn('File open error:', err);
+        }
+      }
+
+      _openExistingFileBtn.onclick = openFile;
+      _loadExistingToDoBtn.onclick = openFile;
+
+      _deleteAllToDosBtn.onclick = () => {
+        todoBucket = [];
+        saveToDos();
+        renderTodos();
+      };
+
+      _deleteSelectedToDosBtn.onclick = () => {
+        const selectedIndexes = Array.from(document.querySelectorAll('.todo-select:checked'))
+          .map(cb => parseInt(cb.dataset.realIndex, 10));
+        todoBucket = todoBucket.filter((_, idx) => !selectedIndexes.includes(idx));
+        saveToDos();
+        renderTodos();
+      };
+
+      _addNewToDoBtn.onclick = () => _todoModal.show();
+
+      _todoTitle.onkeyup = () => {
+        _createNewTodoBtn.disabled = !_todoTitle.value.trim();
+      };
+
+      _createNewTodoBtn.onclick = () => {
+        if (!_todoTitle.value.trim()) return;
+        todoBucket.push({
+          title: _todoTitle.value.trim(),
+          description: _todoDescription.value.trim(),
+          priority: _todoPriority.value,
+          status: 0,
+          timestamp: new Date().toISOString(),
+        });
+        saveToDos();
+        renderTodos();
+        resetTodoForm();
+        _todoModal.hide();
+      };
+
+      _logoutBtn.onclick = () => {
+        todoBucket = [];
+        sessionStorage.clear();
+        _todoFileName.innerHTML = '';
+        _todoBucketContainer.innerHTML = '';
+        loadFileModal();
+      };
+
+      _searchBox.addEventListener('input', renderTodos);
+      _filterPriority.addEventListener('change', renderTodos);
+      _filterStatus.addEventListener('change', renderTodos);
+
+      loadFileModal();
+      renderTodos();
+
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enclomiphene Questionnaire — Multi‑Step Form</title>
+
+  <!-- jQuery -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <!-- jQuery Validate -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+  <!-- jQuery Steps (CSS + JS) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-steps@1.1.0/dist/jquery.steps.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jquery-steps@1.1.0/build/jquery.steps.min.js"></script>
+
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--ink:#e5e7eb;--muted:#9ca3af;--accent:#6366f1;--accent2:#22d3ee;--error:#ef4444;--ring:rgba(99,102,241,.35)}
+    html,body{height:100%}
+    body{margin:0;padding:28px 14px;background:radial-gradient(1200px 600px at 10% 5%,#111827 0%,#0b1222 35%,#070b17 65%,#050812 100%),var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial}
+    .wrap{max-width:960px;margin:0 auto}
+    h1{margin:0 0 10px;font-size:26px}
+    p.lead{margin:0 0 18px;color:var(--muted)}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);padding:18px 18px 26px}
+
+    /* Progress */
+    .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:2px 2px 8px}
+    .progress{height:10px;width:100%;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}
+    .progress__bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+
+    /* Steps overrides */
+    .wizard{position:relative}
+    .wizard>.steps{margin:10px 0 14px}
+    .wizard>.steps a,.wizard>.steps a:hover{border-radius:12px;padding:10px 12px;text-align:center;background:#0b1222;color:var(--muted);border:1px solid rgba(255,255,255,.06)}
+    .wizard>.steps .current a{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent}
+    .wizard>.steps .done a{color:#e0e7ff;background:linear-gradient(90deg,rgba(99,102,241,.22),rgba(34,211,238,.18))}
+    .wizard>.content{min-height:320px;background:transparent}
+    .wizard>.content>.body{padding:8px 4px;transition:opacity .35s ease,transform .35s ease}
+    .wizard>.actions{margin-top:14px}
+    .wizard>.actions a{border-radius:12px;padding:10px 18px;background:var(--accent);color:#fff;border:none;box-shadow:0 8px 24px var(--ring)}
+    .wizard>.actions .disabled a{opacity:.45;pointer-events:none;filter:grayscale(.3)}
+
+    /* Inputs */
+    label{display:block;margin:12px 0 6px;font-weight:600}
+    .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    input[type=text],input[type=email],input[type=number],input[type=date],input[type=file],select,textarea{width:100%;padding:10px 12px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0a0f1d;color:var(--ink);outline:none;transition:box-shadow .2s,border-color .2s}
+    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--ring);border-color:var(--accent)}
+    textarea{min-height:90px;resize:vertical}
+    .muted{color:var(--muted)}
+    .help{font-size:12px;color:var(--muted);margin-top:2px}
+
+    /* Validation */
+    .error{color:var(--error);font-size:13px;margin-top:6px;display:block}
+    .input-error{border-color:var(--error)!important;box-shadow:0 0 0 3px rgba(239,68,68,.18)!important}
+
+    /* Review */
+    .review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+    .review-item{padding:10px 12px;border-radius:10px;background:#0a0f1d;border:1px solid rgba(255,255,255,.08)}
+    @media (max-width:760px){.row{grid-template-columns:1fr}.review-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Enclomiphene Questionnaire</h1>
+    <p class="lead">Please complete the following steps. Some questions will appear based on your answers.</p>
+
+    <div class="card">
+      <!-- Progress -->
+      <div class="progress-label"><span id="stepText">Step 1 of 9</span><span id="percentText">11%</span></div>
+      <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+
+      <form id="encloForm" novalidate>
+        <!-- STEP 1: Demographics -->
+        <h3>Demographics</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label for="firstName">First Name *</label>
+              <input id="firstName" name="firstName" type="text" />
+            </div>
+            <div>
+              <label for="lastName">Last Name *</label>
+              <input id="lastName" name="lastName" type="text" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="dob">Date of Birth *</label>
+              <input id="dob" name="dob" type="date" />
+            </div>
+            <div>
+              <label for="sexAtBirth">Sex Assigned at Birth *</label>
+              <select id="sexAtBirth" name="sexAtBirth">
+                <option value="">— Select —</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="intersex">Intersex</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="height">Height (cm)</label>
+              <input id="height" name="height" type="number" min="0" />
+            </div>
+            <div>
+              <label for="weight">Weight (kg)</label>
+              <input id="weight" name="weight" type="number" min="0" />
+            </div>
+          </div>
+          <label for="conditions">Current Medical Conditions</label>
+          <textarea id="conditions" name="conditions" placeholder="e.g., hypertension, diabetes"></textarea>
+          <label for="medications">Current Medications</label>
+          <textarea id="medications" name="medications" placeholder="List all medications and dosages"></textarea>
+          <label for="allergies">Allergies</label>
+          <textarea id="allergies" name="allergies" placeholder="Drug/food/environmental allergies"></textarea>
+        </section>
+
+        <!-- STEP 2: Physical & Hospitalization -->
+        <h3>Physical & Hospitalization</h3>
+        <section>
+          <label>Have you had a physical exam in the past 5 years? *</label>
+          <select id="recentPhysical" name="recentPhysical">
+            <option value="">— Select —</option>
+            <option value="no">No</option>
+            <option value="yes_noIssues">Yes, no problems found</option>
+            <option value="yes_issues">Yes, and they found problems</option>
+          </select>
+          <div id="physicalIssuesWrap" style="display:none">
+            <label for="physicalIssues">Please describe the problems found</label>
+            <textarea id="physicalIssues" name="physicalIssues"></textarea>
+          </div>
+
+          <label>Any hospitalizations in the last year? *</label>
+          <select id="hospitalized" name="hospitalized">
+            <option value="">— Select —</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+          <div id="hospitalWrap" style="display:none">
+            <label for="hospitalDetails">Please provide details (reason, date, length of stay)</label>
+            <textarea id="hospitalDetails" name="hospitalDetails"></textarea>
+          </div>
+        </section>
+
+        <!-- STEP 3: Chronic Conditions -->
+        <h3>Chronic Conditions</h3>
+        <section>
+          <p class="muted">Check all that apply:</p>
+          <div class="row">
+            <div>
+              <label><input type="checkbox" name="cond_liver" value="1"> Liver disease</label>
+              <label><input type="checkbox" name="cond_kidney" value="1"> Kidney disease</label>
+              <label><input type="checkbox" name="cond_chf" value="1"> Congestive heart failure</label>
+              <label><input type="checkbox" name="cond_cad" value="1"> Coronary artery disease</label>
+              <label><input type="checkbox" name="cond_osa" value="1"> Sleep apnea</label>
+            </div>
+            <div>
+              <label><input type="checkbox" name="cond_clot" value="1"> Blood clots / DVT / PE</label>
+              <label><input type="checkbox" name="cond_cancer" value="1"> Any cancer</label>
+              <label><input type="checkbox" name="cond_bph" value="1"> Enlarged prostate (BPH)</label>
+              <label><input type="checkbox" name="cond_diabetes" value="1"> Diabetes</label>
+              <label><input type="checkbox" name="cond_other" value="1"> Other chronic condition</label>
+            </div>
+          </div>
+          <div id="chronicDetailsWrap" style="display:none">
+            <label for="chronicDetails">Please provide details for any checked conditions</label>
+            <textarea id="chronicDetails" name="chronicDetails"></textarea>
+          </div>
+        </section>
+
+        <!-- STEP 4: Symptoms -->
+        <h3>Symptoms</h3>
+        <section>
+          <p class="muted">Check any symptoms you are experiencing:</p>
+          <div class="row">
+            <div>
+              <label><input type="checkbox" name="sym_lowLibido" value="1"> Low libido</label>
+              <label><input type="checkbox" name="sym_fatigue" value="1"> Fatigue</label>
+              <label><input type="checkbox" name="sym_mood" value="1"> Mood changes / irritability</label>
+              <label><input type="checkbox" name="sym_focus" value="1"> Poor concentration</label>
+            </div>
+            <div>
+              <label><input type="checkbox" name="sym_muscle" value="1"> Muscle loss / weakness</label>
+              <label><input type="checkbox" name="sym_ed" value="1"> Erectile dysfunction</label>
+              <label><input type="checkbox" name="sym_sleep" value="1"> Sleep issues</label>
+              <label><input type="checkbox" name="sym_other" value="1"> Other</label>
+            </div>
+          </div>
+          <div id="symDetailsWrap" style="display:none">
+            <label for="symDetails">Tell us more about these symptoms</label>
+            <textarea id="symDetails" name="symDetails"></textarea>
+            <label for="symDuration">How long have you experienced these?</label>
+            <input id="symDuration" name="symDuration" type="text" placeholder="e.g., 6 months" />
+          </div>
+        </section>
+
+        <!-- STEP 5: Past Testosterone Treatment -->
+        <h3>Past Treatment</h3>
+        <section>
+          <label>Have you ever been treated for low testosterone / hypogonadism? *</label>
+          <select id="pastTx" name="pastTx">
+            <option value="">— Select —</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+
+          <div id="txDetailsWrap" style="display:none">
+            <label for="txType">Treatment type</label>
+            <select id="txType" name="txType">
+              <option value="">— Select —</option>
+              <option value="injections">Injections</option>
+              <option value="gels">Topical gels / creams</option>
+              <option value="pellets">Pellets</option>
+              <option value="clomiphene">Clomiphene / Enclomiphene</option>
+              <option value="other">Other</option>
+            </select>
+            <label for="txWhen">When (approx.)</label>
+            <input id="txWhen" name="txWhen" type="text" placeholder="e.g., 2022–2023" />
+
+            <label>Any complications or side effects?</label>
+            <select id="txComp" name="txComp">
+              <option value="">— Select —</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+            <div id="txCompWrap" style="display:none">
+              <label for="txCompDetails">Please describe complications/side effects</label>
+              <textarea id="txCompDetails" name="txCompDetails"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 6: Risk Factors -->
+        <h3>Risk Factors</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label>Polycythemia vera *</label>
+              <select id="riskPoly" name="riskPoly">
+                <option value="">— Select —</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label>Hypertension *</label>
+              <select id="riskHtn" name="riskHtn">
+                <option value="">— Select —</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div id="htnWrap" style="display:none">
+            <label>Is your blood pressure controlled?</label>
+            <select id="htnControlled" name="htnControlled">
+              <option value="">— Select —</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+            <div id="bpWrap" style="display:none">
+              <label for="avgBp">Average BP (e.g., 120/80)</label>
+              <input id="avgBp" name="avgBp" type="text" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Tobacco use *</label>
+              <select id="riskTobacco" name="riskTobacco">
+                <option value="">— Select —</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+              <div id="tobaccoWrap" style="display:none">
+                <label for="tobaccoFreq">Frequency (e.g., daily, occasional)</label>
+                <input id="tobaccoFreq" name="tobaccoFreq" type="text" />
+              </div>
+            </div>
+            <div>
+              <label>Alcohol use *</label>
+              <select id="riskAlcohol" name="riskAlcohol">
+                <option value="">— Select —</option>
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+              <div id="alcoholWrap" style="display:none">
+                <label for="alcoholAmt">How much/how often?</label>
+                <input id="alcoholAmt" name="alcoholAmt" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <label>Do you exercise regularly? *</label>
+          <select id="exercise" name="exercise">
+            <option value="">— Select —</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+          <div id="exerciseWrap" style="display:none">
+            <label for="exerciseFreq">How often? (e.g., 3x/week)</label>
+            <input id="exerciseFreq" name="exerciseFreq" type="text" />
+          </div>
+        </section>
+
+        <!-- STEP 7: Additional Notes -->
+        <h3>Notes</h3>
+        <section>
+          <label for="notes">Other information or questions for the doctor</label>
+          <textarea id="notes" name="notes"></textarea>
+        </section>
+
+        <!-- STEP 8: Consents & ID -->
+        <h3>Consents & ID</h3>
+        <section>
+          <label><input type="checkbox" id="truthConsent" name="truthConsent" value="1" /> I confirm the information provided is accurate to the best of my knowledge. *</label>
+          <div class="row">
+            <div>
+              <label for="idUpload">Upload a government‑issued ID (image or PDF)</label>
+              <input id="idUpload" name="idUpload" type="file" accept="image/*,.pdf" />
+            </div>
+            <div>
+              <label>Consent to Enclomiphene treatment *</label>
+              <select id="treatConsent" name="treatConsent">
+                <option value="">— Select —</option>
+                <option value="yes">Yes, I consent</option>
+                <option value="no">No, I do not consent</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 9: Review -->
+        <h3>Review</h3>
+        <section>
+          <p class="muted">Please review your answers before submitting.</p>
+          <div id="reviewGrid" class="review-grid"></div>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    $(function(){
+      var form = $('#encloForm');
+
+      // ------- Helpers
+      function anyChecked(prefix){ return $("input[name^='"+prefix+"']").is(':checked'); }
+      function updateProgress(){
+        var total = form.steps('getStepCount');
+        var idx = form.steps('getCurrentIndex') + 1;
+        var pct = Math.round((idx/total)*100);
+        $('#progressBar').css('width', pct + '%');
+        $('#stepText').text('Step ' + idx + ' of ' + total);
+        $('#percentText').text(pct + '%');
+      }
+      function toggle(v, wrapSel){ $(wrapSel).toggle(!!v); }
+
+      function fillReview(){
+        var out = {};
+        function put(label, $el){
+          var v = ($el.is(':checkbox')) ? ($el.is(':checked')? 'Yes':'No') : $el.val();
+          if(v!==undefined && v!==null && String(v).trim()!=='') out[label]=v;
+        }
+        // Demographics
+        put('First Name', $('#firstName'));
+        put('Last Name', $('#lastName'));
+        put('DOB', $('#dob'));
+        put('Sex at birth', $('#sexAtBirth'));
+        put('Height (cm)', $('#height'));
+        put('Weight (kg)', $('#weight'));
+        put('Conditions', $('#conditions'));
+        put('Medications', $('#medications'));
+        put('Allergies', $('#allergies'));
+        // Physical/Hosp
+        put('Recent physical', $('#recentPhysical'));
+        if($('#recentPhysical').val()==='yes_issues') put('Physical issues', $('#physicalIssues'));
+        put('Hospitalized', $('#hospitalized'));
+        if($('#hospitalized').val()==='yes') put('Hospital details', $('#hospitalDetails'));
+        // Chronic
+        if(anyChecked('cond_')) put('Chronic conditions details', $('#chronicDetails'));
+        // Symptoms
+        if(anyChecked('sym_')){ put('Symptoms details', $('#symDetails')); put('Symptoms duration', $('#symDuration')); }
+        // Past Tx
+        put('Past testosterone treatment', $('#pastTx'));
+        if($('#pastTx').val()==='yes'){
+          put('Treatment type', $('#txType'));
+          put('When', $('#txWhen'));
+          put('Complications', $('#txComp'));
+          if($('#txComp').val()==='yes') put('Complication details', $('#txCompDetails'));
+        }
+        // Risk factors
+        put('Polycythemia vera', $('#riskPoly'));
+        put('Hypertension', $('#riskHtn'));
+        if($('#riskHtn').val()==='yes'){
+          put('BP controlled', $('#htnControlled'));
+          if($('#htnControlled').val()==='yes') put('Average BP', $('#avgBp'));
+        }
+        put('Tobacco use', $('#riskTobacco'));
+        if($('#riskTobacco').val()==='yes') put('Tobacco frequency', $('#tobaccoFreq'));
+        put('Alcohol use', $('#riskAlcohol'));
+        if($('#riskAlcohol').val()==='yes') put('Alcohol amount', $('#alcoholAmt'));
+        put('Exercise', $('#exercise'));
+        if($('#exercise').val()==='yes') put('Exercise frequency', $('#exerciseFreq'));
+        // Notes
+        put('Notes', $('#notes'));
+        // Consents
+        out['Truthfulness confirmed'] = $('#truthConsent').is(':checked')? 'Yes':'No';
+        put('Treatment consent', $('#treatConsent'));
+
+        var $grid = $('#reviewGrid').empty();
+        $.each(out, function(k,v){
+          $grid.append('<div class="review-item"><strong>'+k+':</strong> '+$('<div>').text(v).html()+'</div>');
+        });
+      }
+
+      // ------- Inline conditional show/hide
+      $('#recentPhysical').on('change', function(){ toggle(this.value==='yes_issues', '#physicalIssuesWrap'); }).trigger('change');
+      $('#hospitalized').on('change', function(){ toggle(this.value==='yes', '#hospitalWrap'); }).trigger('change');
+
+      function watchChronic(){ toggle(anyChecked('cond_'), '#chronicDetailsWrap'); }
+      $("input[name^='cond_']").on('change', watchChronic); watchChronic();
+
+      function watchSymptoms(){ toggle(anyChecked('sym_'), '#symDetailsWrap'); }
+      $("input[name^='sym_']").on('change', watchSymptoms); watchSymptoms();
+
+      $('#pastTx').on('change', function(){ toggle(this.value==='yes', '#txDetailsWrap'); }).trigger('change');
+      $('#txComp').on('change', function(){ toggle(this.value==='yes', '#txCompWrap'); }).trigger('change');
+
+      $('#riskHtn').on('change', function(){ toggle(this.value==='yes', '#htnWrap'); if(this.value!=='yes'){ $('#htnControlled').val(''); $('#avgBp').val(''); $('#bpWrap').hide(); } }).trigger('change');
+      $('#htnControlled').on('change', function(){ toggle(this.value==='yes', '#bpWrap'); }).trigger('change');
+
+      $('#riskTobacco').on('change', function(){ toggle(this.value==='yes', '#tobaccoWrap'); }).trigger('change');
+      $('#riskAlcohol').on('change', function(){ toggle(this.value==='yes', '#alcoholWrap'); }).trigger('change');
+      $('#exercise').on('change', function(){ toggle(this.value==='yes', '#exerciseWrap'); }).trigger('change');
+
+      // ------- Validation
+      form.validate({
+        ignore: ':hidden, .ignore',
+        errorClass: 'error',
+        errorPlacement: function(err, el){ err.insertAfter(el); },
+        highlight: function(el){ $(el).addClass('input-error'); },
+        unhighlight: function(el){ $(el).removeClass('input-error'); },
+        rules: {
+          firstName: { required:true, minlength:2 },
+          lastName:  { required:true, minlength:2 },
+          dob:       { required:true },
+          sexAtBirth:{ required:true },
+
+          recentPhysical: { required:true },
+          hospitalized:   { required:true },
+          physicalIssues: { required: function(){ return $('#recentPhysical').val()==='yes_issues'; } },
+          hospitalDetails:{ required: function(){ return $('#hospitalized').val()==='yes'; } },
+
+          // Chronic & symptoms details only if any are checked
+          chronicDetails: { required: function(){ return anyChecked('cond_'); } },
+          symDetails:     { required: function(){ return anyChecked('sym_'); } },
+          symDuration:    { required: function(){ return anyChecked('sym_'); } },
+
+          pastTx: { required:true },
+          txType: { required:function(){ return $('#pastTx').val()==='yes'; } },
+          txWhen: { required:function(){ return $('#pastTx').val()==='yes'; } },
+          txComp: { required:function(){ return $('#pastTx').val()==='yes'; } },
+          txCompDetails: { required:function(){ return $('#pastTx').val()==='yes' && $('#txComp').val()==='yes'; } },
+
+          riskPoly:   { required:true },
+          riskHtn:    { required:true },
+          htnControlled: { required:function(){ return $('#riskHtn').val()==='yes'; } },
+          avgBp:      { required:function(){ return $('#riskHtn').val()==='yes' && $('#htnControlled').val()==='yes'; } },
+          riskTobacco:{ required:true },
+          tobaccoFreq:{ required:function(){ return $('#riskTobacco').val()==='yes'; } },
+          riskAlcohol:{ required:true },
+          alcoholAmt: { required:function(){ return $('#riskAlcohol').val()==='yes'; } },
+          exercise:   { required:true },
+          exerciseFreq:{ required:function(){ return $('#exercise').val()==='yes'; } },
+
+          truthConsent: { required:true },
+          treatConsent: { required:true }
+        },
+        messages: {
+          truthConsent: "Please confirm your information is accurate.",
+          treatConsent: "Please indicate consent to proceed."
+        }
+      });
+
+      // ------- Steps init
+      form.steps({
+        headerTag: 'h3',
+        bodyTag: 'section',
+        transitionEffect: 'fade',
+        autoFocus: true,
+        onStepChanging: function (e, currentIndex, newIndex) {
+          if(currentIndex > newIndex) return true; // always allow back
+          form.validate().settings.ignore = ':disabled, :hidden, .ignore';
+          return form.valid();
+        },
+        onStepChanged: function(e, currentIndex){
+          updateProgress();
+          if(currentIndex === 8) fillReview();
+        },
+        onFinishing: function(){
+          form.validate().settings.ignore = ':disabled, .ignore';
+          return form.valid();
+        },
+        onFinished: function(){
+          alert('Form submitted! Replace this with your AJAX/submit logic.');
+        }
+      });
+
+      // initial progress
+      updateProgress();
+    });
+  </script>
+</body>
+</html>

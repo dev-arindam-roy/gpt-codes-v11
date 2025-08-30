@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gmail Style Double Sidebar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { overflow-x: hidden; }
+    .sidebar-icons {
+      width: 60px;
+      background-color: #f8f9fa;
+      border-right: 1px solid #ddd;
+      height: 100vh;
+    }
+    .sidebar-menu {
+      width: 200px;
+      background-color: #fff;
+      border-right: 1px solid #ddd;
+      height: 100vh;
+      transition: width 0.3s ease, opacity 0.3s ease;
+    }
+    .sidebar-menu.hide {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .sidebar-icons .nav-link {
+      text-align: center;
+      padding: 15px 0;
+    }
+    .menu-header {
+      padding: 10px;
+      font-weight: bold;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+
+<div class="d-flex">
+  <!-- First Sidebar (Icons) -->
+  <div class="sidebar-icons d-flex flex-column align-items-center">
+    <button id="toggleMenu" class="btn btn-light my-2" title="Toggle Menu">
+      ☰
+    </button>
+    <a href="#" class="nav-link" data-menu="inbox" title="Inbox">📥</a>
+    <a href="#" class="nav-link" data-menu="starred" title="Starred">⭐</a>
+    <a href="#" class="nav-link" data-menu="sent" title="Sent">📤</a>
+    <a href="#" class="nav-link" data-menu="drafts" title="Drafts">📝</a>
+  </div>
+
+  <!-- Second Sidebar (Menu Items) -->
+  <div id="menuSidebar" class="sidebar-menu">
+    <div class="menu-header">Inbox</div>
+    <ul id="menuList" class="list-group list-group-flush">
+      <li class="list-group-item">Primary</li>
+      <li class="list-group-item">Social</li>
+      <li class="list-group-item">Promotions</li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-grow-1 p-3">
+    <h3>Main Content Area</h3>
+    <p>Click the icons on the left to switch menu categories, or toggle the second sidebar.</p>
+  </div>
+</div>
+
+<script>
+  const menus = {
+    inbox: ["Primary", "Social", "Promotions"],
+    starred: ["Starred Mails", "Important", "Follow-up"],
+    sent: ["Sent Mails", "Scheduled", "Outbox"],
+    drafts: ["All Drafts", "Pending Review", "Personal Drafts"]
+  };
+
+  const menuList = document.getElementById("menuList");
+  const menuHeader = document.querySelector(".menu-header");
+  const menuSidebar = document.getElementById("menuSidebar");
+
+  // Change menu on icon click
+  document.querySelectorAll(".sidebar-icons .nav-link").forEach(icon => {
+    icon.addEventListener("click", function(e) {
+      e.preventDefault();
+      const menuKey = this.getAttribute("data-menu");
+      menuHeader.textContent = menuKey.charAt(0).toUpperCase() + menuKey.slice(1);
+      menuList.innerHTML = menus[menuKey].map(item => `<li class="list-group-item">${item}</li>`).join("");
+    });
+  });
+
+  // Toggle sidebar visibility
+  document.getElementById("toggleMenu").addEventListener("click", () => {
+    menuSidebar.classList.toggle("hide");
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional ERD Tool</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jointjs@2.3.1/dist/joint.min.css">
+<style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; height: 100vh; }
+    #controls { width: 300px; padding: 20px; background: #f4f4f4; box-sizing: border-box; overflow-y: auto; }
+    #paper { flex-grow: 1; border: 1px solid #ccc; }
+    input, select, button { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+    button { cursor: pointer; border: none; border-radius: 5px; background-color: #007bff; color: #fff; }
+    button:hover { background-color: #0056b3; }
+    ul { list-style: none; padding-left: 0; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+    <h2>Create Table</h2>
+    <input type="text" id="tableName" placeholder="Table Name">
+    <input type="text" id="fieldName" placeholder="Field Name">
+    <select id="fieldType">
+        <option value="string">string</option>
+        <option value="number">number</option>
+        <option value="boolean">boolean</option>
+    </select>
+    <button id="addField">Add Field</button>
+    <button id="createTable">Create Table</button>
+    <button id="exportSVG">Export SVG</button>
+    <button id="exportHTML">Export HTML</button>
+
+    <h3>Current Fields</h3>
+    <ul id="currentFields"></ul>
+</div>
+
+<div id="paper"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jointjs@2.3.1/dist/joint.min.js" defer></script>
+<script src="app.js" defer></script>
+
+
+</body>
+</html>

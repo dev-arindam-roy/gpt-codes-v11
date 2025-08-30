@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📋 To-Do List (XML Version)</title>
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --text: #000;
+      --card: #fff;
+    }
+    body.dark {
+      --bg: #121212;
+      --text: #fff;
+      --card: #1e1e1e;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      transition: background 0.3s, color 0.3s;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px;
+      font-size: 1rem;
+    }
+    ul {
+      padding: 0;
+    }
+    li {
+      list-style: none;
+      background: var(--card);
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .priority {
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-left: 8px;
+    }
+    .low { background: #d0f0c0; }
+    .medium { background: #fff3cd; }
+    .high { background: #f8d7da; }
+  </style>
+</head>
+<body>
+
+<h1>📋 To-Do List (XML File)</h1>
+<input id="taskInput" type="text" placeholder="Enter task" />
+<select id="priorityInput">
+  <option value="low">Low</option>
+  <option value="medium" selected>Medium</option>
+  <option value="high">High</option>
+</select>
+<button id="addTask">Add Task</button>
+<button id="createFile">🆕 Create File</button>
+<button id="openFile">📂 Open File</button>
+<button id="saveFile" disabled>💾 Save</button>
+<button id="toggleDark">🌙 Toggle Dark Mode</button>
+
+<ul id="taskList"></ul>
+
+<script>
+  let xmlDoc;
+  let fileHandle = null;
+  const parser = new DOMParser();
+  const serializer = new XMLSerializer();
+
+  const taskInput = document.getElementById('taskInput');
+  const priorityInput = document.getElementById('priorityInput');
+  const taskList = document.getElementById('taskList');
+  const saveBtn = document.getElementById('saveFile');
+
+  function renderTasks() {
+    taskList.innerHTML = '';
+    const tasks = xmlDoc.querySelectorAll('task');
+    tasks.forEach((task, index) => {
+      const li = document.createElement('li');
+      if (task.getAttribute('completed') === 'true') {
+        li.classList.add('completed');
+      }
+
+      const text = task.querySelector('text').textContent;
+      const priority = task.getAttribute('priority');
+      const timestamp = task.getAttribute('timestamp');
+
+      const span = document.createElement('span');
+      span.innerHTML = `
+        <strong>${text}</strong>
+        <span class="priority ${priority}">${priority}</span>
+        <div style="font-size: 0.8rem; color: gray;">${new Date(timestamp).toLocaleString()}</div>
+      `;
+
+      const controls = document.createElement('div');
+
+      const doneBtn = document.createElement('button');
+      doneBtn.textContent = task.getAttribute('completed') === 'true' ? 'Undo' : 'Done';
+      doneBtn.onclick = () => {
+        task.setAttribute('completed', task.getAttribute('completed') === 'true' ? 'false' : 'true');
+        autoSave();
+        renderTasks();
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '🗑️';
+      delBtn.onclick = () => {
+        task.parentNode.removeChild(task);
+        autoSave();
+        renderTasks();
+      };
+
+      controls.appendChild(doneBtn);
+      controls.appendChild(delBtn);
+
+      li.appendChild(span);
+      li.appendChild(controls);
+      taskList.appendChild(li);
+    });
+  }
+
+  document.getElementById('addTask').onclick = () => {
+    const text = taskInput.value.trim();
+    const priority = priorityInput.value;
+    if (text) {
+      const task = xmlDoc.createElement('task');
+      task.setAttribute('completed', 'false');
+      task.setAttribute('priority', priority);
+      task.setAttribute('timestamp', new Date().toISOString());
+
+      const textNode = xmlDoc.createElement('text');
+      textNode.textContent = text;
+
+      task.appendChild(textNode);
+      xmlDoc.documentElement.appendChild(task);
+
+      taskInput.value = '';
+      autoSave();
+      renderTasks();
+    }
+  };
+
+  document.getElementById('createFile').onclick = async () => {
+    fileHandle = await window.showSaveFilePicker({
+      suggestedName: 'tasks.xml',
+      types: [{ description: 'XML Files', accept: { 'application/xml': ['.xml'] } }]
+    });
+    const xmlString = `<tasks></tasks>`;
+    xmlDoc = parser.parseFromString(xmlString, 'application/xml');
+    saveBtn.disabled = false;
+    autoSave();
+    renderTasks();
+  };
+
+  document.getElementById('openFile').onclick = async () => {
+    try {
+      [fileHandle] = await window.showOpenFilePicker({
+        types: [{ description: 'XML Files', accept: { 'application/xml': ['.xml'] } }]
+      });
+      const file = await fileHandle.getFile();
+      const content = await file.text();
+      xmlDoc = parser.parseFromString(content, 'application/xml');
+      saveBtn.disabled = false;
+      renderTasks();
+    } catch (err) {
+      alert('Failed to open file: ' + err.message);
+    }
+  };
+
+  document.getElementById('saveFile').onclick = () => manualSave();
+
+  async function manualSave() {
+    try {
+      const writable = await fileHandle.createWritable();
+      const xmlString = serializer.serializeToString(xmlDoc);
+      await writable.write(xmlString);
+      await writable.close();
+      alert('File saved!');
+    } catch (err) {
+      alert('Save failed: ' + err.message);
+    }
+  }
+
+  async function autoSave() {
+    if (!fileHandle) return;
+    try {
+      const writable = await fileHandle.createWritable();
+      await writable.write(serializer.serializeToString(xmlDoc));
+      await writable.close();
+    } catch (err) {
+      console.warn('Auto-save failed:', err);
+    }
+  }
+
+  document.getElementById('toggleDark').onclick = () => {
+    document.body.classList.toggle('dark');
+  };
+</script>
+</body>
+</html>

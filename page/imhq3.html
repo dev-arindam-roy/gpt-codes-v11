@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conditional Multi‑Step Form — jQuery Steps + Validate</title>
+
+  <!-- jQuery (load first) -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+
+  <!-- jQuery Validate (load second) -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+  <!-- jQuery Steps (CSS + JS) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-steps@1.1.0/dist/jquery.steps.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jquery-steps@1.1.0/build/jquery.steps.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;          /* slate-900 */
+      --card: #111827;        /* gray-900 */
+      --ink: #e5e7eb;         /* gray-200 */
+      --muted: #9ca3af;       /* gray-400 */
+      --accent: #6366f1;      /* indigo-500 */
+      --accent-2: #22d3ee;    /* cyan-400 */
+      --error: #ef4444;       /* red-500 */
+      --ring: rgba(99,102,241,.35);
+    }
+
+    /* Page */
+    html, body { height: 100%; }
+    body {
+      margin: 0; padding: 32px 14px; color: var(--ink);
+      background: radial-gradient(1200px 600px at 10% 5%, #111827 0%, #0b1222 35%, #070b17 65%, #050812 100%), var(--bg);
+      font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
+    }
+
+    .wrap { max-width: 940px; margin: 0 auto; }
+    h1 { margin: 0 0 14px; font-size: 26px; }
+    p.lead { margin: 0 0 22px; color: var(--muted); }
+
+    /* Card */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+      padding: 18px 18px 26px;
+    }
+
+    /* Progress Bar */
+    .progress {
+      position: relative; width: 100%; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,.08); overflow: hidden; margin: 6px 0 16px;
+    }
+    .progress__bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .45s ease; }
+    .progress__label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+    /* Inputs */
+    label { display:block; margin: 12px 0 6px; font-weight: 600; }
+    input[type=text], input[type=email], input[type=number], select, textarea {
+      width: 100%; padding: 10px 12px; box-sizing: border-box; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.12); background: #0a0f1d; color: var(--ink);
+      outline: none; transition: box-shadow .2s, border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px var(--ring); border-color: var(--accent); }
+    .row { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:16px; }
+    .help { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Validation */
+    .error { color: var(--error); font-size: 13px; margin-top: 6px; display:block; }
+    .input-error { border-color: var(--error) !important; box-shadow: 0 0 0 3px rgba(239,68,68,.18) !important; }
+
+    /* Steps overrides (keep layout stable) */
+    .wizard { position: relative; }
+    .wizard > .steps { margin-bottom: 14px; }
+    .wizard > .content { min-height: 260px; background: transparent; }
+    .wizard > .content > .body { padding: 8px 4px; transition: opacity .35s ease, transform .35s ease; }
+    .wizard > .actions { margin-top: 16px; }
+
+    .wizard > .steps a, .wizard > .steps a:hover {
+      border-radius: 12px; padding: 10px 12px; text-align:center; background:#0b1222; color: var(--muted);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .wizard > .steps .current a { color:#fff; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-color: transparent; }
+    .wizard > .steps .done a { color:#e0e7ff; background: linear-gradient(90deg, rgba(99,102,241,.22), rgba(34,211,238,.18)); }
+
+    .wizard > .actions a { border-radius: 12px; padding: 10px 18px; background: var(--accent); color:#fff; border: none; box-shadow: 0 8px 24px var(--ring); }
+    .wizard > .actions .disabled a { opacity:.45; pointer-events:none; filter:grayscale(.3); }
+
+    /* Review grid */
+    .review-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 18px; }
+    .review-item { padding: 10px 12px; border-radius: 10px; background:#0a0f1d; border: 1px solid rgba(255,255,255,.08); }
+
+    @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Conditional Multi‑Step Form</h1>
+    <p class="lead">Branching flow (Student / Professional / Business), smooth transitions, and a live progress bar. Built with jQuery Steps + jQuery Validate.</p>
+
+    <div class="card">
+      <!-- Progress UI -->
+      <div class="progress__label"><span id="stepText">Step 1 of 3</span><span id="percentText">33%</span></div>
+      <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+
+      <!-- Wizard -->
+      <form id="wizard" autocomplete="on" novalidate>
+        <!-- STEP 0: Basics & Branch Selection -->
+        <h3>Basics</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label for="fullName">Full Name *</label>
+              <input id="fullName" name="fullName" type="text" placeholder="Jane Doe" />
+              <div class="help">Min 3 characters.</div>
+            </div>
+            <div>
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" placeholder="jane@example.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="profileType">I am a… *</label>
+              <select id="profileType" name="profileType">
+                <option value="">— Select —</option>
+                <option value="student">Student</option>
+                <option value="professional">Working Professional</option>
+                <option value="business">Business Owner</option>
+              </select>
+            </div>
+            <div>
+              <label for="country">Country</label>
+              <input id="country" name="country" type="text" placeholder="India" />
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 1: Student (conditional) -->
+        <h3>Student</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label for="institute">Institute *</label>
+              <input id="institute" name="institute" type="text" placeholder="IIT Delhi" />
+            </div>
+            <div>
+              <label for="course">Course / Program *</label>
+              <input id="course" name="course" type="text" placeholder="B.Tech Computer Science" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="gradYear">Graduation Year</label>
+              <input id="gradYear" name="gradYear" type="number" min="1900" max="2100" placeholder="2027" />
+            </div>
+            <div>
+              <label for="hasScholarship">On Scholarship?</label>
+              <select id="hasScholarship" name="hasScholarship">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div id="schWrap" style="display:none">
+            <label for="scholarshipId">Scholarship ID</label>
+            <input id="scholarshipId" name="scholarshipId" type="text" placeholder="SCH-12345" />
+            <div class="help">Shown only if "Yes" above.</div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Professional (conditional) -->
+        <h3>Professional</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label for="company">Company *</label>
+              <input id="company" name="company" type="text" placeholder="Codeclouds" />
+            </div>
+            <div>
+              <label for="role">Role / Title *</label>
+              <input id="role" name="role" type="text" placeholder="Senior Web Engineer" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="isManager">Are you a Manager?</label>
+              <select id="isManager" name="isManager">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div id="teamWrap" style="display:none">
+              <label for="teamSize">Team Size</label>
+              <input id="teamSize" name="teamSize" type="number" min="1" placeholder="5" />
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Business (conditional) -->
+        <h3>Business</h3>
+        <section>
+          <div class="row">
+            <div>
+              <label for="bizName">Business Name *</label>
+              <input id="bizName" name="bizName" type="text" placeholder="Acme Corp" />
+            </div>
+            <div>
+              <label for="employees">Employees *</label>
+              <input id="employees" name="employees" type="number" min="1" placeholder="20" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="industry">Industry</label>
+              <select id="industry" name="industry">
+                <option value="software">Software</option>
+                <option value="ecommerce">eCommerce</option>
+                <option value="manufacturing">Manufacturing</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div id="indOtherWrap" style="display:none">
+              <label for="industryOther">Specify Industry</label>
+              <input id="industryOther" name="industryOther" type="text" placeholder="FinTech" />
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Review -->
+        <h3>Review</h3>
+        <section>
+          <p class="help">Confirm your details before submitting.</p>
+          <div class="review-grid" id="reviewGrid"></div>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    $(function(){
+      var form = $("#wizard");
+
+      // --- Helpers ---
+      var STEP = { BASICS:0, STUDENT:1, PRO:2, BIZ:3, REVIEW:4 };
+      function branch(){ return $("#profileType").val(); }
+
+      function updateProgressUI(){
+        // Effective flow is always 3 steps: Basics -> Branch -> Review
+        var total = 3;
+        var idx = form.steps("getCurrentIndex");
+        var stage = 1; // Basics
+        if (idx === STEP.REVIEW) stage = 3; else if (idx > STEP.BASICS) stage = 2;
+        var pct = Math.round((stage/total)*100);
+        $("#progressBar").css("width", pct + "%");
+        $("#stepText").text("Step " + stage + " of " + total);
+        $("#percentText").text(pct + "%");
+      }
+
+      function autoSkip(currentIndex, priorIndex){
+        var b = branch();
+        if (currentIndex === STEP.STUDENT && b !== 'student') { form.steps("next"); return; }
+        if (currentIndex === STEP.PRO     && b !== 'professional') { form.steps("next"); return; }
+        if (currentIndex === STEP.BIZ     && b !== 'business') { form.steps("next"); return; }
+      }
+
+      function fillReview(){
+        var b = branch();
+        var out = {
+          'Full Name': $('#fullName').val(),
+          'Email': $('#email').val(),
+          'Country': $('#country').val(),
+          'Profile Type': b
+        };
+        if (b === 'student'){
+          out['Institute'] = $('#institute').val();
+          out['Course'] = $('#course').val();
+          out['Graduation Year'] = $('#gradYear').val();
+          if ($('#hasScholarship').val()==='yes') out['Scholarship ID'] = $('#scholarshipId').val();
+        } else if (b === 'professional'){
+          out['Company'] = $('#company').val();
+          out['Role'] = $('#role').val();
+          if ($('#isManager').val()==='yes') out['Team Size'] = $('#teamSize').val();
+        } else if (b === 'business'){
+          out['Business Name'] = $('#bizName').val();
+          out['Employees'] = $('#employees').val();
+          out['Industry'] = ($('#industry').val()==='other') ? $('#industryOther').val() : $('#industry').val();
+        }
+        var $grid = $('#reviewGrid').empty();
+        Object.keys(out).forEach(function(k){
+          var v = out[k]; if (v===undefined || v===null || String(v).trim()==='') return;
+          $grid.append('<div class="review-item"><strong>'+k+':</strong> '+ $('<div>').text(v).html() +'</div>');
+        });
+      }
+
+      // --- Inline conditionals inside steps ---
+      $('#hasScholarship').on('change', function(){ $('#schWrap').toggle(this.value==='yes'); }).trigger('change');
+      $('#isManager').on('change', function(){ $('#teamWrap').toggle(this.value==='yes'); }).trigger('change');
+      $('#industry').on('change', function(){ $('#indOtherWrap').toggle(this.value==='other'); }).trigger('change');
+
+      // --- Validation ---
+      form.validate({
+        ignore: ":hidden, .ignore",
+        errorClass: 'error',
+        errorPlacement: function(err, el){ err.insertAfter(el); },
+        highlight: function(el){ $(el).addClass('input-error'); },
+        unhighlight: function(el){ $(el).removeClass('input-error'); },
+        rules: {
+          fullName: { required: true, minlength: 3 },
+          email: { required: true, email: true },
+          profileType: { required: true },
+
+          // Student rules (active only when selected)
+          institute: { required: function(){ return branch()==='student'; } },
+          course: { required: function(){ return branch()==='student'; } },
+
+          // Professional rules
+          company: { required: function(){ return branch()==='professional'; } },
+          role: { required: function(){ return branch()==='professional'; } },
+
+          // Business rules
+          bizName: { required: function(){ return branch()==='business'; } },
+          employees: { required: function(){ return branch()==='business'; }, min: 1 }
+        },
+        messages: {
+          fullName: { required: "Please enter your full name" },
+          email: { required: "Email is required", email: "Enter a valid email" },
+          profileType: { required: "Select your profile type" }
+        }
+      });
+
+      // --- Steps ---
+      form.steps({
+        headerTag: "h3",
+        bodyTag: "section",
+        transitionEffect: "fade", // smooth transitions
+        autoFocus: true,
+        enableAllSteps: false,
+        onStepChanging: function (e, currentIndex, newIndex) {
+          // Allow going back without validation
+          if (currentIndex > newIndex) return true;
+          form.validate().settings.ignore = ":disabled, :hidden, .ignore";
+          return form.valid();
+        },
+        onStepChanged: function (e, currentIndex, priorIndex) {
+          autoSkip(currentIndex, priorIndex);   // skip irrelevant branch steps
+          updateProgressUI();                   // update progress bar + text
+          if (currentIndex === STEP.REVIEW) fillReview();
+        },
+        onFinishing: function(){
+          form.validate().settings.ignore = ":disabled, .ignore";
+          return form.valid();
+        },
+        onFinished: function(){
+          alert('Form submitted! (Replace with AJAX)');
+        }
+      });
+
+      // Update progress on initial render
+      updateProgressUI();
+
+      // If user changes branch selection while still on Basics, ensure proper requireds
+      $('#profileType').on('change', function(){
+        // trigger re-validation feedback
+        form.valid();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QR Code Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        display: flex;
+        gap: 30px;
+        padding: 20px;
+    }
+    .control-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        width: 300px;
+    }
+    .control-panel label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+    }
+    .control-panel input, select {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    .preview {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+</style>
+</head>
+<body>
+
+<div class="control-panel">
+    <h3>QR Code Control Panel</h3>
+    <label>Type</label>
+    <select id="qrType">
+        <option value="url">URL</option>
+        <option value="text">Text</option>
+        <option value="email">Email</option>
+        <option value="wifi">Wi-Fi</option>
+        <option value="vcard">vCard</option>
+    </select>
+
+    <label>Data</label>
+    <input type="text" id="qrData" placeholder="Enter data">
+
+    <label>Foreground Color</label>
+    <input type="color" id="fgColor" value="#000000">
+
+    <label>Background Color</label>
+    <input type="color" id="bgColor" value="#ffffff">
+
+    <label>Size (px)</label>
+    <input type="range" id="qrSize" min="150" max="500" value="250">
+
+    <label>Logo Image</label>
+    <input type="file" id="logoFile" accept="image/*">
+
+    <label>Dot Shape</label>
+    <select id="dotShape">
+        <option value="square">Square</option>
+        <option value="dots">Dots</option>
+        <option value="rounded">Rounded</option>
+        <option value="classy">Classy</option>
+        <option value="classy-rounded">Classy Rounded</option>
+        <option value="extra-rounded">Extra Rounded</option>
+    </select>
+
+    <button id="downloadPNG">Download PNG</button>
+    <button id="downloadSVG">Download SVG</button>
+</div>
+
+<div class="preview">
+    <h3>QR Code Preview</h3>
+    <div id="qrCode"></div>
+</div>
+
+<script>
+let qrCode = new QRCodeStyling({
+    width: 250,
+    height: 250,
+    data: "https://example.com",
+    dotsOptions: { color: "#000000", type: "square" },
+    backgroundOptions: { color: "#ffffff" }
+});
+
+// Append QR code to preview
+qrCode.append(document.getElementById("qrCode"));
+
+// Update QR on input change
+function updateQR() {
+    let data = document.getElementById("qrData").value || "https://example.com";
+    let fg = document.getElementById("fgColor").value;
+    let bg = document.getElementById("bgColor").value;
+    let size = document.getElementById("qrSize").value;
+    let dotShape = document.getElementById("dotShape").value;
+
+    qrCode.update({
+        width: parseInt(size),
+        height: parseInt(size),
+        data: data,
+        dotsOptions: { color: fg, type: dotShape },
+        backgroundOptions: { color: bg }
+    });
+}
+
+document.querySelectorAll("#qrData, #fgColor, #bgColor, #qrSize, #dotShape")
+.forEach(el => el.addEventListener("input", updateQR));
+
+// Logo upload
+document.getElementById("logoFile").addEventListener("change", e => {
+    let file = e.target.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = () => {
+        qrCode.update({
+            image: reader.result
+        });
+    };
+    reader.readAsDataURL(file);
+});
+
+// Download buttons
+document.getElementById("downloadPNG").addEventListener("click", () => {
+    qrCode.download({ name: "qr-code", extension: "png" });
+});
+document.getElementById("downloadSVG").addEventListener("click", () => {
+    qrCode.download({ name: "qr-code", extension: "svg" });
+});
+</script>
+
+</body>
+</html>

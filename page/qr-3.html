@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Code Generator & Scanner</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .container { display: flex; gap: 20px; flex-wrap: wrap; }
+    .box { padding: 20px; border: 1px solid #ccc; border-radius: 8px; width: 350px; }
+    #qr-code { margin-top: 10px; }
+    #reader { width: 100%; }
+    button { margin-top: 10px; }
+    canvas { border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+
+<h1>QR Code Generator & Scanner</h1>
+<div class="container">
+  
+  <!-- QR Code Generator -->
+  <div class="box">
+    <h2>Generate QR Code</h2>
+    <input type="text" id="qrText" placeholder="Enter text or URL" style="width: 100%;"><br>
+    <label>QR Color: <input type="color" id="qrColor" value="#000000"></label><br>
+    <label>Background: <input type="color" id="qrBgColor" value="#ffffff"></label><br>
+    <label>Size: <input type="number" id="qrSize" value="200" min="100" max="500"></label><br>
+    <button onclick="generateQRCode()">Generate</button>
+    <div id="qr-code"></div>
+    <a id="downloadLink" download="qrcode.png" style="display:none;">Download QR Code</a>
+  </div>
+
+  <!-- QR Code Scanner -->
+  <div class="box">
+    <h2>QR Code Scanner</h2>
+    <button onclick="startCameraScan()">Start Camera Scan</button>
+    <button onclick="stopCameraScan()">Stop Camera Scan</button>
+    <div id="reader"></div>
+    <input type="file" id="fileInput" accept="image/*">
+    <p><strong>Scanned Result:</strong> <span id="scanResult"></span></p>
+  </div>
+
+</div>
+
+<script>
+let html5QrCode;
+let isScanning = false;
+
+// QR Code Generator
+function generateQRCode() {
+  let text = document.getElementById("qrText").value;
+  let color = document.getElementById("qrColor").value;
+  let bgColor = document.getElementById("qrBgColor").value;
+  let size = parseInt(document.getElementById("qrSize").value);
+
+  if (!text) {
+    alert("Please enter text or URL");
+    return;
+  }
+
+  document.getElementById("qr-code").innerHTML = "";
+  QRCode.toCanvas(document.createElement('canvas'), text, {
+    width: size,
+    color: { dark: color, light: bgColor }
+  }, function (error, canvas) {
+    if (error) console.error(error);
+    document.getElementById("qr-code").appendChild(canvas);
+
+    let link = document.getElementById("downloadLink");
+    link.href = canvas.toDataURL("image/png");
+    link.style.display = "inline-block";
+    link.textContent = "Download QR Code";
+  });
+}
+
+// Start Camera Scan
+function startCameraScan() {
+  if (isScanning) {
+    stopCameraScan(); // Stop any ongoing scan first
+  }
+  
+  html5QrCode = new Html5Qrcode("reader");
+  Html5Qrcode.getCameras().then(devices => {
+    if (devices && devices.length) {
+      isScanning = true;
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        qrCodeMessage => {
+          document.getElementById("scanResult").innerText = qrCodeMessage;
+          stopCameraScan(); // Auto stop after reading
+        },
+        errorMessage => {}
+      );
+    }
+  }).catch(err => console.error(err));
+}
+
+// Stop Camera Scan
+function stopCameraScan() {
+  if (html5QrCode && isScanning) {
+    html5QrCode.stop().then(() => {
+      isScanning = false;
+      document.getElementById("reader").innerHTML = "";
+    }).catch(err => console.error("Stop failed", err));
+  }
+}
+
+// File Upload Scan
+document.getElementById("fileInput").addEventListener("change", function (e) {
+  if (isScanning) stopCameraScan(); // Avoid conflicts
+
+  let file = e.target.files[0];
+  if (!file) return;
+
+  html5QrCode = new Html5Qrcode("reader");
+  html5QrCode.scanFile(file, true)
+    .then(qrCodeMessage => {
+      document.getElementById("scanResult").innerText = qrCodeMessage;
+    })
+    .catch(err => {
+      document.getElementById("scanResult").innerText = "Scan failed";
+    });
+});
+</script>
+
+</body>
+</html>

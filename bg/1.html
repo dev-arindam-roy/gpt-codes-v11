@@ -1,0 +1,31 @@
+<html>
+
+<head>
+    <style>
+        .bg-animated {
+            background: linear-gradient(-45deg, #6e8efb, #a777e3, #43cea2, #185a9d);
+            background-size: 400% 400%;
+            animation: gradientMove 12s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animated" style="width: 100%; height: 100vh;"></div>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Animated Bar Chart — Population (2010–2020)</title>
+  <style>
+    :root{
+      --bg:#f7fbff;
+      --card:#ffffff;
+      --accent:#6c7bff;
+      --muted:#9aa4c0;
+      font-family: Inter, Roboto, system-ui, -apple-system, "Segoe UI", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg),#eef3ff 60%);
+      display:flex;align-items:center;justify-content:center;padding:32px;color:#1b2130;
+    }
+    .app{
+      width:100%;max-width:980px;background:var(--card);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(29,36,71,0.08);
+    }
+    .header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    h1{font-size:18px;margin:0}
+    p.subtitle{margin:0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:12px;align-items:center}
+    .btn{padding:8px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#00b7ff);cursor:pointer;color:white;font-weight:600}
+    .year-display{font-size:28px;font-weight:700;color:#2b3350;min-width:98px;text-align:center}
+    .chart-wrap{display:flex;gap:28px;margin-top:20px}
+    .bars{flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,0.9)}
+    .bar-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px}
+    .country{width:140px;font-weight:600}
+    .bar-outer{flex:1;background:#eef3ff;height:42px;border-radius:10px;overflow:hidden}
+    .bar-inner{height:100%;border-radius:8px;width:0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:700;transition: width 1.5s cubic-bezier(.25,.8,.25,1)}
+    .value{min-width:95px;text-align:right;font-weight:700}
+    input[type=range]{width:320px}
+    @media (max-width:880px){.chart-wrap{flex-direction:column}.country{width:120px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>Population — Animated Count (2010–2020)</h1>
+        <p class="subtitle">Smooth bar transitions with counting numbers</p>
+      </div>
+      <div class="controls">
+        <button class="btn" id="playBtn">Play ▶</button>
+        <div class="year-display" id="yearDisplay">2010</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="bars" id="bars"></div>
+    </div>
+    <input type="range" id="yearRange" min="2010" max="2020" step="1" value="2010">
+  </div>
+  <script>
+    const data = {
+      "2010": [52000, 43000, 36000, 29000],
+      "2011": [53200, 43800, 37200, 30200],
+      "2012": [54600, 44700, 38400, 31500],
+      "2013": [56000, 45650, 39600, 32800],
+      "2014": [57500, 46600, 40850, 34100],
+      "2015": [59000, 47600, 42100, 35400],
+      "2016": [60600, 48650, 43400, 36900],
+      "2017": [62300, 49700, 44750, 38400],
+      "2018": [64000, 50800, 46100, 39950],
+      "2019": [65750, 51950, 47500, 41500],
+      "2020": [67500, 53100, 48950, 43100]
+    };
+    const countries = [
+      {name: 'Country A', color: 'linear-gradient(90deg,#6c7bff,#00b7ff)'},
+      {name: 'Country B', color: 'linear-gradient(90deg,#ff8a65,#ffca65)'},
+      {name: 'Country C', color: 'linear-gradient(90deg,#9be15d,#00c9a7)'},
+      {name: 'Country D', color: 'linear-gradient(90deg,#a18cd1,#fbc2eb)'}
+    ];
+    const years = Object.keys(data).map(y=>+y).sort((a,b)=>a-b);
+    const maxVal = Math.max(...years.flatMap(y=>data[String(y)]));
+    const barsContainer = document.getElementById('bars');
+    const yearDisplay = document.getElementById('yearDisplay');
+    const yearRange = document.getElementById('yearRange');
+    const playBtn = document.getElementById('playBtn');
+    countries.forEach((c, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `<div class="country">${c.name}</div><div class="bar-outer"><div class="bar-inner" id="bar-${idx}" style="background:${c.color};width:0%"></div></div><div class="value" id="val-${idx}">0</div>`;
+      barsContainer.appendChild(row);
+    });
+    function animateNumber(el, from, to, duration=1500){
+      const start = performance.now();
+      function step(now){
+        const t = Math.min((now - start)/duration,1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(from + (to - from) * eased);
+        el.textContent = current.toLocaleString();
+        if(t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function updateToYear(year){
+      const values = data[String(year)];
+      yearDisplay.textContent = year;
+      values.forEach((val, idx)=>{
+        const pct = (val / maxVal) * 100;
+        const bar = document.getElementById('bar-'+idx);
+        const valEl = document.getElementById('val-'+idx);
+        bar.style.width = pct + '%';
+        animateNumber(valEl, +(valEl.dataset.current || 0), val);
+        valEl.dataset.current = val;
+      });
+    }
+    updateToYear(years[0]);
+    yearRange.addEventListener('input', e=>{
+      updateToYear(+e.target.value);
+    });
+    let playing=false, timer=null;
+    function start(){
+      playing=true; playBtn.textContent='Pause ❚❚';
+      let idx=years.indexOf(+yearRange.value);
+      timer=setInterval(()=>{
+        idx++; if(idx>=years.length){stop();return;}
+        yearRange.value=years[idx];
+        updateToYear(years[idx]);
+      },1700);
+    }
+    function stop(){
+      playing=false; playBtn.textContent='Play ▶';
+      clearInterval(timer);
+    }
+    playBtn.addEventListener('click',()=>{playing?stop():start();});
+  </script>
+</body>
+</html>

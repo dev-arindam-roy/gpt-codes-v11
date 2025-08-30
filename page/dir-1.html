@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Directory Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        font-family: 'Segoe UI', sans-serif;
+        color: #fff;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+    .container {
+        max-width: 800px;
+        margin: auto;
+        background: rgba(255,255,255,0.05);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+    input, select, button {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: none;
+        font-size: 1rem;
+    }
+    input, select {
+        flex: 1;
+    }
+    button {
+        background: #00adb5;
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    button:hover {
+        background: #00cfcf;
+    }
+    ul {
+        list-style: none;
+        padding-left: 20px;
+        position: relative;
+    }
+    ul::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 8px;
+        bottom: 0;
+        width: 2px;
+        background: rgba(255,255,255,0.2);
+    }
+    li {
+        margin: 5px 0;
+        padding-left: 12px;
+        position: relative;
+    }
+    li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 12px;
+        width: 10px;
+        height: 2px;
+        background: rgba(255,255,255,0.2);
+    }
+    .folder::before {
+        content: "📁 ";
+    }
+    .file::before {
+        content: "📄 ";
+    }
+</style>
+</head>
+<body>
+    <h1>📂 Project Directory Builder</h1>
+    <div class="container">
+        <div class="controls">
+            <input type="text" id="itemName" placeholder="Enter folder/file name">
+            <select id="itemType">
+                <option value="folder">Folder</option>
+                <option value="file">File</option>
+            </select>
+            <select id="parentSelect"></select>
+            <button onclick="addItem()">Add</button>
+            <button onclick="downloadHTML()">Download HTML</button>
+        </div>
+        <div id="treeView"></div>
+    </div>
+
+<script>
+    let treeData = { name: "root", type: "folder", children: [] };
+
+    function renderTree(data, parentSelect, parentPath = "root") {
+        let html = "<ul>";
+        if (parentSelect) {
+            parentSelect.innerHTML = '<option value="root">root</option>';
+            populateSelect(treeData, parentSelect, "root");
+        }
+        for (let node of data.children) {
+            html += `<li class="${node.type}">${node.name}`;
+            if (node.type === "folder" && node.children.length > 0) {
+                html += renderTree(node, null, parentPath + "/" + node.name);
+            }
+            html += "</li>";
+        }
+        html += "</ul>";
+        return html;
+    }
+
+    function populateSelect(node, select, path) {
+        if (node.type === "folder") {
+            select.innerHTML += `<option value="${path}">${path}</option>`;
+            for (let child of node.children) {
+                populateSelect(child, select, path + "/" + child.name);
+            }
+        }
+    }
+
+    function findNode(path, current) {
+        if (path === "root") return current;
+        let parts = path.split("/");
+        parts.shift();
+        let node = current;
+        for (let part of parts) {
+            node = node.children.find(n => n.name === part && n.type === "folder");
+            if (!node) return null;
+        }
+        return node;
+    }
+
+    function addItem() {
+        let name = document.getElementById("itemName").value.trim();
+        let type = document.getElementById("itemType").value;
+        let parentPath = document.getElementById("parentSelect").value;
+        if (!name) return alert("Enter a valid name!");
+        let parentNode = findNode(parentPath, treeData);
+        if (parentNode) {
+            parentNode.children.push({ name, type, children: [] });
+            updateUI();
+            document.getElementById("itemName").value = "";
+        }
+    }
+
+    function updateUI() {
+        document.getElementById("treeView").innerHTML = renderTree(treeData, document.getElementById("parentSelect"));
+    }
+
+    function downloadHTML() {
+        let htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Project Structure</title>
+<style>${document.querySelector("style").innerHTML}</style>
+</head>
+<body>
+<h1>📂 Project Structure</h1>
+${renderTree(treeData)}
+</body>
+</html>`;
+        let blob = new Blob([htmlContent], { type: "text/html" });
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "project_structure.html";
+        a.click();
+    }
+
+    updateUI();
+</script>
+</body>
+</html>

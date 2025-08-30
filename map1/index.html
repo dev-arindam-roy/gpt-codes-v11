@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Delivery Tracking</title>
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+  let map, deliveryMarker, destinationMarker;
+  let currentPosition = { lat: 28.6139, lng: 77.2090 }; // Example: Delhi
+  const destination = { lat: 28.6200, lng: 77.2300 }; // Customer's location
+
+  function initMap() {
+    map = new google.maps.Map(document.getElementById("map"), {
+      center: currentPosition,
+      zoom: 14,
+    });
+
+    deliveryMarker = new google.maps.Marker({
+      position: currentPosition,
+      map: map,
+      title: "Delivery Person",
+      icon: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+    });
+
+    destinationMarker = new google.maps.Marker({
+      position: destination,
+      map: map,
+      title: "Customer",
+      icon: "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
+    });
+
+    simulateMovement(); // simulate location update every 2 seconds
+  }
+
+  function simulateMovement() {
+    setInterval(() => {
+      // Simulate small movement toward destination
+      currentPosition.lat += (destination.lat - currentPosition.lat) * 0.01;
+      currentPosition.lng += (destination.lng - currentPosition.lng) * 0.01;
+
+      deliveryMarker.setPosition(currentPosition);
+      map.panTo(currentPosition);
+    }, 2000);
+  }
+</script>
+
+<!-- Replace YOUR_API_KEY with your real Google Maps JS API key -->
+<script async defer
+  src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap">
+</script>
+
+</body>
+</html>

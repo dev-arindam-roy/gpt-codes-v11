@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Screen API Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    pre {
+      background: #eee;
+      padding: 10px;
+      overflow: auto;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px 0;
+      cursor: pointer;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Screen API – Live Demo</h1>
+
+    <h2>📏 Basic Screen Info</h2>
+    <pre id="screenInfo">Loading...</pre>
+
+    <h2>📐 Orientation Detection</h2>
+    <p id="orientationStatus"></p>
+
+    <h2>🖥️ Fullscreen Canvas</h2>
+    <canvas id="fsCanvas" style="background: #222; width: 100%; height: 200px;"></canvas>
+    <button onclick="goFullscreen()">Enter Fullscreen & Resize Canvas</button>
+
+    <h2>🔐 Anti-Spoofing Check</h2>
+    <p id="spoofCheck"></p>
+
+    <h2>📊 Analytics Logging</h2>
+    <button onclick="logAnalytics()">Log Screen Data to Console</button>
+
+    <h2>📍 Centered Popup Example</h2>
+    <button onclick="openPopup()">Open Centered Popup</button>
+  </div>
+
+  <script>
+    // 1. Display Screen Info
+    const screenInfo = `
+Screen Width:        ${screen.width}px
+Screen Height:       ${screen.height}px
+Available Width:     ${screen.availWidth}px
+Available Height:    ${screen.availHeight}px
+Color Depth:         ${screen.colorDepth} bits
+Pixel Depth:         ${screen.pixelDepth} bits
+    `;
+    document.getElementById("screenInfo").innerText = screenInfo;
+
+    // 2. Orientation Detection
+    const orientationText = (screen.width > screen.height)
+      ? "Landscape Mode 📺"
+      : "Portrait Mode 📱";
+    document.getElementById("orientationStatus").innerText = orientationText;
+
+    // 3. Fullscreen Canvas
+    function goFullscreen() {
+      const canvas = document.getElementById("fsCanvas");
+      canvas.requestFullscreen().then(() => {
+        canvas.width = screen.width;
+        canvas.height = screen.height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#0f0";
+        ctx.font = "40px sans-serif";
+        ctx.fillText("Fullscreen Canvas", 50, 100);
+      });
+    }
+
+    // 4. Spoof Check
+    const spoofWarning = (window.outerWidth !== screen.width || window.outerHeight !== screen.height)
+      ? "⚠️ Possible spoofing or unusual frame detected!"
+      : "✅ Window size matches screen size.";
+    document.getElementById("spoofCheck").innerText = spoofWarning;
+
+    // 5. Log screen analytics
+    function logAnalytics() {
+      console.log("Screen Info:", {
+        width: screen.width,
+        height: screen.height,
+        availWidth: screen.availWidth,
+        availHeight: screen.availHeight,
+        colorDepth: screen.colorDepth,
+        pixelDepth: screen.pixelDepth
+      });
+      alert("Screen data logged to console.");
+    }
+
+    // 6. Open centered popup
+    function openPopup() {
+      const width = 400;
+      const height = 300;
+      const left = (screen.width - width) / 2;
+      const top = (screen.height - height) / 2;
+      window.open(
+        "https://example.com",
+        "popupWindow",
+        `width=${width},height=${height},left=${left},top=${top}`
+      );
+    }
+  </script>
+</body>
+</html>

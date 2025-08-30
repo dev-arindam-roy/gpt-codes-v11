@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Strong Password Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent1:#7c5cff;
+      --accent2:#00d4ff;
+      --glass: rgba(255,255,255,0.04);
+      --muted: #9aa4b2;
+      --success: #22c55e;
+      --danger: #ff6b6b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background: radial-gradient(1200px 400px at 10% 10%, rgba(124,92,255,0.12), transparent),
+                  radial-gradient(900px 300px at 90% 90%, rgba(0,212,255,0.06), transparent),
+                  var(--bg); color:#e6eef8; -webkit-font-smoothing:antialiased;
+      display:flex; align-items:center; justify-content:center; padding:32px;
+    }
+    .container{
+      width:100%; max-width:980px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-radius:18px; padding:28px; box-shadow: 0 10px 30px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03);
+      display:grid; grid-template-columns: 1fr 360px; gap:22px; align-items:start;
+    }
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:20px; border-radius:12px;}
+    h1{margin:0 0 8px 0; font-size:20px; font-weight:700; letter-spacing:-0.2px}
+    p.lead{margin:0 0 16px 0; color:var(--muted); font-size:13px}
+
+    /* Left - generator */
+    .password-box{display:flex; gap:12px; align-items:center;}
+    .pw{flex:1; padding:14px 16px; border-radius:10px; background:var(--glass); color:#fff; font-weight:600; letter-spacing:0.6px; font-size:16px; border:1px solid rgba(255,255,255,0.03);}
+    .controls{display:flex; gap:8px}
+    .btn{
+      background:linear-gradient(135deg,var(--accent1),var(--accent2)); padding:10px 12px; border-radius:10px; border:none; color:#021226; font-weight:700; cursor:pointer; display:inline-flex; gap:8px; align-items:center; box-shadow: 0 6px 18px rgba(92,57,255,0.12);
+    }
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,0.04); color:#dbe9ff; font-weight:600}
+    .small{padding:8px 10px; border-radius:8px; font-size:13px}
+
+    .settings{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+    label.option{display:flex; gap:10px; align-items:center; padding:10px; background:rgba(255,255,255,0.01); border-radius:10px; border:1px solid rgba(255,255,255,0.02); cursor:pointer}
+    label.option input{accent-color:var(--accent1)}
+    .length-row{display:flex; gap:12px; align-items:center}
+    input[type=range]{-webkit-appearance:none; width:100%}
+    input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--accent1),var(--accent2))}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-5px}
+
+    /* strength meter */
+    .meter{height:12px;background:rgba(255,255,255,0.03); border-radius:8px; overflow:hidden}
+    .meter > i{display:block;height:100%; width:0%; background:linear-gradient(90deg,var(--accent1),var(--accent2)); transition:width .35s ease}
+    .stats{display:flex; gap:12px; margin-top:10px; color:var(--muted); font-size:13px}
+    .stat{background:rgba(255,255,255,0.015); padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.02)}
+
+    /* right panel */
+    .preview-title{display:flex; align-items:center; justify-content:space-between}
+    .examples{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+    .example{padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.012), transparent); font-family:monospace; font-size:13px}
+
+    footer{grid-column:1/-1; color:var(--muted); font-size:13px; margin-top:14px; display:flex; align-items:center; justify-content:space-between}
+
+    .tiny{font-size:12px; color:var(--muted)}
+
+    @media (max-width:900px){.container{grid-template-columns:1fr; padding:18px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:12px;justify-content:space-between">
+        <div>
+          <h1>Strong Password Generator</h1>
+          <p class="lead">Create secure passwords with a live strength meter, entropy estimation and copy-ready UI.</p>
+        </div>
+        <div style="text-align:right;color:var(--muted);font-size:12px">v1.0</div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="password-box">
+          <input id="password" class="pw" readonly aria-label="generated password" />
+          <div class="controls">
+            <button id="regen" class="btn small" title="Generate new password">⟳ Generate</button>
+            <button id="copyBtn" class="btn ghost small" title="Copy password">Copy</button>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div>
+            <label class="tiny">Length: <strong id="lenVal">16</strong></label>
+            <div class="length-row" style="margin-top:8px">
+              <input id="len" type="range" min="6" max="64" value="16">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label class="option"><input id="upper" type="checkbox" checked> Include Uppercase (A-Z)</label>
+            <label class="option"><input id="lower" type="checkbox" checked> Include Lowercase (a-z)</label>
+            <label class="option"><input id="numbers" type="checkbox" checked> Include Numbers (0-9)</label>
+            <label class="option"><input id="symbols" type="checkbox" checked> Include Symbols (!@#$...)</label>
+            <label class="option"><input id="avoidAmb" type="checkbox"> Avoid ambiguous (O,0,l,1)
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="meter" aria-hidden="true"><i id="meterBar"></i></div>
+          <div class="stats">
+            <div class="stat" id="strengthText">Strength: <strong>—</strong></div>
+            <div class="stat" id="entropy">Entropy: <strong>—</strong> bits</div>
+            <div class="stat" id="guessTime">Crack (est.): <strong>—</strong></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:8px">
+          <button id="toggleShow" class="btn ghost small">Show</button>
+          <button id="copyAll" class="btn small">Copy & Close</button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <div class="preview-title">
+        <div>
+          <h2 style="font-size:16px;margin:0;font-weight:700">Preview & Examples</h2>
+          <p class="tiny">Some sample passwords and tips</p>
+        </div>
+        <div class="tiny">Tip: Use a password manager</div>
+      </div>
+
+      <div class="examples">
+        <div class="example" id="example1">—</div>
+        <div class="example" id="example2">—</div>
+        <div class="example" id="example3">—</div>
+      </div>
+
+      <div style="margin-top:16px">
+        <h3 style="margin:0 0 6px 0;font-size:14px">Security Notes</h3>
+        <p class="lead" style="margin-top:0;font-size:13px">Longer passwords are generally stronger than complex short ones. Use a passphrase when possible. Always store in a password manager.</p>
+      </div>
+    </div>
+
+    <footer>
+      <div class="tiny">Made with care ✨ — strong password generator</div>
+      <div class="tiny">Keyboard: <kbd>G</kbd> generate • <kbd>C</kbd> copy</div>
+    </footer>
+  </div>
+
+  <script>
+    // Character pools
+    const pools = {
+      upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      lower: 'abcdefghijklmnopqrstuvwxyz',
+      numbers: '0123456789',
+      symbols: '!@#$%^&*()-_=+[]{};:,.<>/?~'
+    };
+    const ambiguous = 'O0l1I';
+
+    // elements
+    const pwEl = document.getElementById('password');
+    const lenEl = document.getElementById('len');
+    const lenVal = document.getElementById('lenVal');
+    const upperEl = document.getElementById('upper');
+    const lowerEl = document.getElementById('lower');
+    const numbersEl = document.getElementById('numbers');
+    const symbolsEl = document.getElementById('symbols');
+    const avoidAmb = document.getElementById('avoidAmb');
+    const regen = document.getElementById('regen');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyAll = document.getElementById('copyAll');
+    const toggleShow = document.getElementById('toggleShow');
+    const meterBar = document.getElementById('meterBar');
+    const strengthText = document.getElementById('strengthText');
+    const entropyEl = document.getElementById('entropy');
+    const guessTime = document.getElementById('guessTime');
+    const ex1 = document.getElementById('example1');
+    const ex2 = document.getElementById('example2');
+    const ex3 = document.getElementById('example3');
+
+    function buildPool(){
+      let pool = '';
+      if(upperEl.checked) pool += pools.upper;
+      if(lowerEl.checked) pool += pools.lower;
+      if(numbersEl.checked) pool += pools.numbers;
+      if(symbolsEl.checked) pool += pools.symbols;
+      if(avoidAmb.checked) pool = pool.split('').filter(ch=>!ambiguous.includes(ch)).join('');
+      return pool;
+    }
+
+    function randomChoice(str){
+      return str.charAt(Math.floor(Math.random()*str.length));
+    }
+
+    function generate(){
+      const length = parseInt(lenEl.value,10);
+      const pool = buildPool();
+      if(!pool || pool.length===0){
+        pwEl.value = '';
+        updateMeter('',0);
+        return;
+      }
+      let out='';
+      // ensure at least one of each selected category (if length allows)
+      const categories = [];
+      if(upperEl.checked) categories.push(pools.upper);
+      if(lowerEl.checked) categories.push(pools.lower);
+      if(numbersEl.checked) categories.push(pools.numbers);
+      if(symbolsEl.checked) categories.push(pools.symbols);
+
+      // add one from each selected category to increase guarantee
+      for(let cat of categories){
+        if(out.length<length){
+          let ch = randomChoice(cat);
+          if(avoidAmb.checked && ambiguous.includes(ch)){
+            // avoid ambiguous - pick again
+            const filtered = cat.split('').filter(c=>!ambiguous.includes(c)).join('');
+            ch = filtered ? randomChoice(filtered) : ch;
+          }
+          out += ch;
+        }
+      }
+
+      while(out.length < length){
+        let ch = randomChoice(pool);
+        out += ch;
+      }
+
+      // shuffle
+      out = out.split('').sort(()=>Math.random()-0.5).join('');
+      pwEl.value = out;
+      updateMeter(out, pool.length);
+      updateExamples();
+    }
+
+    function updateExamples(){
+      ex1.textContent = generateSample(20);
+      ex2.textContent = generateSample(24);
+      ex3.textContent = generateSample(28);
+    }
+
+    function generateSample(len){
+      const pool = buildPool() || (pools.lower + pools.upper + pools.numbers);
+      return Array.from({length:len}).map(()=>randomChoice(pool)).join('');
+    }
+
+    // entropy calculation: bits = log2(poolSize) * length
+    function calcEntropy(length, poolSize){
+      if(!poolSize) return 0;
+      return Math.round(Math.log2(poolSize) * length);
+    }
+
+    function estimateCrackTime(bits){
+      // assume attacker can try 10^9 guesses/sec (1 billion/sec) as a conservative high-speed GPU cluster
+      // time_seconds = 2^bits / guesses_per_sec (use half the space as average -> divide by 2)
+      const guessesPerSec = 1e9;
+      const total = Math.pow(2, bits);
+      const avg = total/2;
+      const seconds = avg / guessesPerSec;
+      if(seconds < 1) return '<1s';
+      const units = [ ['years', 3600*24*365], ['days',3600*24], ['hours',3600], ['minutes',60], ['seconds',1] ];
+      for(let [name,secVal] of units){
+        if(seconds >= secVal){
+          const v = Math.floor(seconds / secVal);
+          return `${v} ${name}`;
+        }
+      }
+      return Math.round(seconds)+'s';
+    }
+
+    function updateMeter(password, poolSize){
+      const length = password.length || parseInt(lenEl.value,10);
+      const bits = calcEntropy(length, poolSize||buildPool().length);
+      entropyEl.innerHTML = 'Entropy: <strong>'+bits+'</strong> bits';
+
+      // strength classification
+      let label='Very weak'; let pct=10;
+      if(bits < 40){ label='Weak'; pct = Math.min(35, bits/40*35); }
+      else if(bits < 60){ label='Fair'; pct = 50; }
+      else if(bits < 80){ label='Good'; pct = 75; }
+      else { label='Excellent'; pct = 100; }
+
+      strengthText.innerHTML = 'Strength: <strong>'+label+'</strong>';
+      meterBar.style.width = pct + '%';
+
+      // color the bar subtly by changing gradient stops
+      if(bits < 40) meterBar.style.background = 'linear-gradient(90deg, #ff7b7b, #ffb37b)';
+      else if(bits < 60) meterBar.style.background = 'linear-gradient(90deg, #ffd66b, #7cffc4)';
+      else if(bits < 80) meterBar.style.background = 'linear-gradient(90deg, #7cffc4, #00d4ff)';
+      else meterBar.style.background = 'linear-gradient(90deg, var(--accent1), var(--accent2))';
+
+      guessTime.innerHTML = 'Crack (est.): <strong>' + estimateCrackTime(bits) + '</strong>';
+    }
+
+    // events
+    lenEl.addEventListener('input', ()=>{ lenVal.textContent = lenEl.value; generate(); });
+    [upperEl, lowerEl, numbersEl, symbolsEl, avoidAmb].forEach(ch=>ch.addEventListener('change', generate));
+    regen.addEventListener('click', generate);
+
+    copyBtn.addEventListener('click', async ()=>{
+      if(!pwEl.value) return;
+      try{
+        await navigator.clipboard.writeText(pwEl.value);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(()=>copyBtn.textContent='Copy',1200);
+      }catch(e){
+        alert('Copy failed: '+e.message);
+      }
+    });
+
+    copyAll.addEventListener('click', async ()=>{
+      if(!pwEl.value) return;
+      try{ await navigator.clipboard.writeText(pwEl.value); window.getSelection().removeAllRanges(); alert('Password copied to clipboard'); }
+      catch(e){ alert('Copy failed'); }
+    });
+
+    toggleShow.addEventListener('click', ()=>{
+      if(pwEl.type === 'text'){ pwEl.type='password'; toggleShow.textContent='Show'; }
+      else { pwEl.type='text'; toggleShow.textContent='Hide'; }
+    });
+
+    // keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if(e.key.toLowerCase() === 'g'){ e.preventDefault(); generate(); }
+      if(e.key.toLowerCase() === 'c'){ if(document.activeElement !== pwEl) { e.preventDefault(); copyBtn.click(); } }
+    });
+
+    // init
+    lenVal.textContent = lenEl.value;
+    generate();
+  </script>
+</body>
+</html>

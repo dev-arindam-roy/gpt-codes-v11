@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>QR Studio — Robust Generator & Scanner</title>
+
+<!-- Generator lib -->
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+<!-- Camera scanner lib -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/minified/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<!-- Fallback image decoder -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<style>
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:#071226;color:#e8f2ff;margin:0}
+  .wrap{max-width:1100px;margin:22px auto;padding:18px;display:grid;grid-template-columns:1fr 420px;gap:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+  h2{margin:0 0 8px 0}
+  label{display:block;font-size:13px;color:#9fb3d4;margin-top:10px}
+  input[type=text],select,input[type=number]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  input[type=color]{height:40px;border-radius:8px;border:none}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{background:linear-gradient(90deg,#10b981,#06b6d4);border:none;padding:8px 12px;border-radius:8px;color:#042024;font-weight:700;cursor:pointer}
+  .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#9fb3d4}
+  .preview{padding:14px;border-radius:10px;text-align:center;border:1px dashed rgba(255,255,255,0.03)}
+  #qrCode{display:inline-block}
+  #reader{min-height:260px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.01);display:flex;align-items:center;justify-content:center}
+  .muted{color:#9fb3d4;font-size:13px}
+  .small{font-size:13px;padding:6px 8px;border-radius:8px}
+  .hint{color:#9fb3d4;font-size:12px;margin-top:6px}
+  @media (max-width:980px){ .wrap{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Left: controls / scanner -->
+    <div class="card">
+      <h2>Generator</h2>
+      <label>Type</label>
+      <select id="typeSelect"><option value="url">URL</option><option value="text">Text</option><option value="email">Email</option><option value="wifi">Wi-Fi</option><option value="vcard">vCard</option></select>
+      <label>Data</label>
+      <input id="dataInput" type="text" placeholder="https://example.com or text">
+      <div class="row">
+        <div style="flex:1">
+          <label>Size</label><input id="sizeInput" type="number" min="120" max="1024" value="320">
+        </div>
+        <div style="width:120px">
+          <label>Dot</label>
+          <select id="dot"><option>square</option><option>dots</option><option>rounded</option><option>extra-rounded</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div style="flex:1"><label>FG1</label><input id="fg1" type="color" value="#122b88"></div>
+        <div style="flex:1"><label>FG2</label><input id="fg2" type="color" value="#88b122"></div>
+      </div>
+      <label>Background</label><input id="bg" type="color" value="#ffffff">
+      <label>Logo (optional)</label><input id="logoFile" type="file" accept="image/*">
+      <div class="row" style="margin-top:10px;">
+        <button id="downloadPng" class="btn">Download PNG</button>
+        <button id="downloadSvg" class="btn secondary">Download SVG</button>
+      </div>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+      <h2>Scanner</h2>
+      <div class="row">
+        <select id="cameraSelect" class="small"></select>
+        <button id="startBtn" class="btn small">Start Camera</button>
+        <button id="stopBtn" class="btn secondary small">Stop</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="fileInput" type="file" accept="image/*">
+        <button id="scanFileBtn" class="btn secondary small">Scan Image</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="muted">Result</div>
+        <div id="scanResult" style="min-height:70px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.01);margin-top:6px;word-break:break-all"></div>
+        <div class="hint">If camera fails, use "Scan Image" to upload a screenshot — fallback logic will try multiple preprocessing passes for stylized QR images.</div>
+      </div>
+    </div>
+
+    <!-- Right: preview + reader -->
+    <div class="card">
+      <h2>Preview / Reader</h2>
+      <div class="preview">
+        <div id="qrCode"></div>
+        <div style="margin-top:10px">
+          <button id="animateBtn" class="btn secondary small">Animate</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h3 style="margin:8px 0">Live Reader</h3>
+        <div id="reader"><div class="muted">Camera stopped</div></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* Robust QR Studio
+ - html5-qrcode for camera
+ - jsQR for image fallback with preprocessing (grayscale, invert, contrast, scaling)
+ - qr-code-styling for generator
+*/
+
+// ---------- Generator ---------- //
+const qrWrap = document.getElementById('qrCode');
+const sizeInput = document.getElementById('sizeInput');
+const fg1 = document.getElementById('fg1');
+const fg2 = document.getElementById('fg2');
+const bg = document.getElementById('bg');
+const dot = document.getElementById('dot');
+const dataInput = document.getElementById('dataInput');
+const typeSelect = document.getElementById('typeSelect');
+const logoFile = document.getElementById('logoFile');
+
+let qr = new QRCodeStyling({
+  width: parseInt(sizeInput.value),
+  height: parseInt(sizeInput.value),
+  data: "https://example.com",
+  dotsOptions: {
+    color: fg1.value,
+    type: dot.value,
+    gradient: { type: "linear", rotation: 0, colorStops: [{ offset:0, color: fg1.value }, { offset:1, color: fg2.value }] }
+  },
+  backgroundOptions: { color: bg.value },
+  cornersSquareOptions: { type: "square", color: fg1.value },
+  imageOptions: { crossOrigin: "anonymous", margin: 5 }
+});
+qr.append(qrWrap);
+
+function formatData(t, raw) {
+  const v = (raw||"").trim();
+  switch(t){
+    case 'url': return v || 'https://example.com';
+    case 'email': return v ? `mailto:${v}` : 'mailto:someone@example.com';
+    case 'wifi': return v ? `WIFI:S:${v};T:WPA;P:password;;` : 'WIFI:S:MySSID;T:WPA;P:password;;';
+    case 'vcard': return v ? `BEGIN:VCARD\nVERSION:3.0\nFN:${v}\nEND:VCARD` : 'BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nEND:VCARD';
+    default: return v || 'Hello QR';
+  }
+}
+
+function updateQR(){
+  const size = parseInt(sizeInput.value)||320;
+  qr.update({
+    width: size, height: size,
+    data: formatData(typeSelect.value, dataInput.value),
+    dotsOptions: {
+      type: dot.value,
+      gradient: { type: "linear", rotation:0, colorStops:[{offset:0,color:fg1.value},{offset:1,color:fg2.value}] }
+    },
+    backgroundOptions: { color: bg.value },
+    cornersSquareOptions: { type: "square", color: fg1.value }
+  });
+}
+
+[sizeInput, fg1, fg2, bg, dot, dataInput, typeSelect].forEach(el => el.addEventListener('input', updateQR));
+logoFile.addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f){ qr.update({ image: undefined }); return; }
+  const r = new FileReader();
+  r.onload = ()=> qr.update({ image: r.result });
+  r.readAsDataURL(f);
+});
+document.getElementById('downloadPng').addEventListener('click', ()=> qr.download({name:'qr', extension:'png'}));
+document.getElementById('downloadSvg').addEventListener('click', ()=> qr.download({name:'qr', extension:'svg'}));
+document.getElementById('animateBtn').addEventListener('click', ()=>{
+  const el = qrWrap.querySelector('canvas, svg');
+  if(!el) return;
+  el.animate([{ transform: 'scale(.96)'},{ transform:'scale(1.06)'},{transform:'scale(1)'}], { duration:700, easing:'cubic-bezier(.2,.9,.3,1)'});
+});
+updateQR();
+
+// ---------- Scanner (camera + image fallback) ---------- //
+const cameraSelect = document.getElementById('cameraSelect');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const readerElem = document.getElementById('reader');
+const readerEmpty = document.querySelector('#reader .muted');
+const scanResult = document.getElementById('scanResult');
+const fileInput = document.getElementById('fileInput');
+const scanFileBtn = document.getElementById('scanFileBtn');
+
+let html5Scanner = null;
+let cameraRunning = false;
+
+async function listCameras(){
+  cameraSelect.innerHTML = '';
+  try{
+    const devices = await Html5Qrcode.getCameras();
+    if(!devices || devices.length===0){ cameraSelect.innerHTML = '<option>No cameras</option>'; return; }
+    devices.forEach(d => {
+      const opt = document.createElement('option'); opt.value = d.id; opt.textContent = d.label||('Camera '+(cameraSelect.length+1));
+      cameraSelect.appendChild(opt);
+    });
+  }catch(err){
+    cameraSelect.innerHTML = '<option>Camera list error</option>';
+    console.warn('listCameras', err);
+  }
+}
+
+async function startCamera(deviceId){
+  await stopCamera(); // stop if running
+  readerElem.innerHTML = ''; // reader element cleared; html5-qrcode will inject video/canvas
+  html5Scanner = new Html5Qrcode("reader", { verbose:false });
+  const config = {
+    fps: 15,
+    qrbox: Math.floor(Math.min(window.innerWidth, 600) * 0.7),
+    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+    videoConstraints: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "environment" }
+  };
+  try{
+    cameraRunning = true;
+    const cameraArg = deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "environment" };
+    await html5Scanner.start(cameraArg, config,
+      decodedText => {
+        scanResult.textContent = decodedText;
+        addHistory(decodedText);
+        // do not auto-stop — keep scanning; comment next line if you want continuous scanning
+        // html5Scanner.stop();
+      },
+      error => {
+        // ignore occasional decode errors
+      }
+    );
+  }catch(err){
+    cameraRunning = false;
+    console.error('startCamera error', err);
+    alert('Could not start camera. Check permissions and try selecting a different camera.');
+    try{ await html5Scanner.clear(); }catch(e){}
+    html5Scanner = null;
+  }
+}
+
+async function stopCamera(){
+  if(!html5Scanner) { readerElem.innerHTML = '<div class="muted">Camera stopped</div>'; cameraRunning = false; return; }
+  try{ await html5Scanner.stop(); } catch(e){}
+  try{ await html5Scanner.clear(); } catch(e){}
+  html5Scanner = null;
+  cameraRunning = false;
+  readerElem.innerHTML = '<div class="muted">Camera stopped</div>';
+}
+
+// very helpful: try fast file scan via Html5Qrcode.scanFile; if fails, fallback to jsQR with preprocessing
+async function scanImageFile(file){
+  if(!file){ alert('Please select an image'); return; }
+  // ensure camera stopped
+  if(cameraRunning) await stopCamera();
+
+  // first try fast built-in scanFile (works for many)
+  try{
+    const tmp = new Html5Qrcode("reader");
+    const res = await tmp.scanFile(file, true);
+    // success
+    const decoded = (typeof res === 'string') ? res : (res?.decodedText || res?.text || JSON.stringify(res));
+    scanResult.textContent = decoded;
+    addHistory(decoded);
+    try{ await tmp.clear(); } catch(e){}
+    return;
+  }catch(scerr){
+    console.log('html5 scanFile failed, falling back to jsQR', scerr);
+    try{ /* continue to jsQR fallback */ } catch(e){}
+  }
+
+  // jsQR fallback with preprocessing
+  try{
+    const decoded = await decodeImageWithJsQR(file);
+    if(decoded){
+      scanResult.textContent = decoded;
+      addHistory(decoded);
+      return;
+    } else {
+      alert('Could not decode QR in image (fallback). Try a clearer image or use camera.');
+    }
+  }catch(err){
+    console.error('fallback decode error', err);
+    alert('Scan failed — could not decode QR in image.');
+  } finally {
+    // clear reader canvas if any leftover
+    readerElem.innerHTML = '<div class="muted">Camera stopped</div>';
+  }
+}
+
+// jsQR decoding with multiple preprocessing passes
+async function decodeImageWithJsQR(file){
+  // load image
+  const img = await loadImageFromFile(file);
+  const attempts = [];
+  // base canvas
+  const baseCanvas = document.createElement('canvas');
+  const ctx = baseCanvas.getContext('2d');
+  // We'll try a few sizes/scales
+  const sizes = [1.0, 1.5, 2.0, 0.8];
+  for(const scale of sizes){
+    const w = Math.round(img.width * Math.min(1.0, scale));
+    const h = Math.round(img.height * Math.min(1.0, scale));
+    baseCanvas.width = w;
+    baseCanvas.height = h;
+    ctx.drawImage(img, 0, 0, w, h);
+    let imageData = ctx.getImageData(0,0,w,h);
+    // pass 1: direct
+    let code = jsQR(imageData.data, w, h);
+    if(code) return code.data;
+    // pass 2: increase contrast and try
+    enhanceContrast(imageData.data, 1.4);
+    code = jsQR(imageData.data, w, h);
+    if(code) return code.data;
+    // pass 3: invert colors then try
+    invertColors(imageData.data);
+    code = jsQR(imageData.data, w, h);
+    if(code) return code.data;
+    // pass 4: grayscale->threshold
+    const gray = toGrayscale(imageData.data);
+    threshold(gray, w, h, 140);
+    // convert back to ImageData for jsQR
+    const newImgData = new Uint8ClampedArray(w*h*4);
+    for(let i=0;i<w*h;i++){
+      const v = gray[i];
+      newImgData[i*4]=newImgData[i*4+1]=newImgData[i*4+2]=v;
+      newImgData[i*4+3]=255;
+    }
+    code = jsQR(newImgData, w, h);
+    if(code) return code.data;
+  }
+  return null;
+}
+
+function loadImageFromFile(file){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = ()=> res(img);
+    img.onerror = e => rej(e);
+    img.src = URL.createObjectURL(file);
+  });
+}
+function toGrayscale(data){ // data is Uint8ClampedArray RGBA
+  const n = data.length/4;
+  const out = new Uint8ClampedArray(n);
+  for(let i=0;i<n;i++){
+    const r=data[i*4], g=data[i*4+1], b=data[i*4+2];
+    out[i]= Math.round(0.299*r+0.587*g+0.114*b);
+  }
+  return out;
+}
+function threshold(gray, w, h, t){
+  for(let i=0;i<w*h;i++) gray[i]= (gray[i] > t)?255:0;
+}
+function invertColors(data){
+  for(let i=0;i<data.length;i+=4){
+    data[i]=255-data[i];
+    data[i+1]=255-data[i+1];
+    data[i+2]=255-data[i+2];
+  }
+}
+function enhanceContrast(data, factor=1.2){
+  // simple contrast around 128
+  const f = factor;
+  for(let i=0;i<data.length;i+=4){
+    for(let c=0;c<3;c++){
+      let v = data[i+c];
+      v = ((v - 128) * f) + 128;
+      data[i+c] = Math.max(0, Math.min(255, v));
+    }
+  }
+}
+
+// history helper
+let historyArr = [];
+function addHistory(text){
+  historyArr.unshift({t:text, time:new Date().toLocaleString()});
+  if(historyArr.length>30) historyArr.length=30;
+  renderHistory();
+}
+function renderHistory(){
+  const el = document.getElementById('reader');
+  // we have separate visual; we will also show history in console
+  const historyBox = document.createElement('div');
+  historyBox.style.marginTop='8px';
+  historyArr.slice(0,6).forEach(h=>{
+    const d = document.createElement('div');
+    d.style.fontSize='13px'; d.style.color='#9fb3d4'; d.style.marginTop='6px';
+    d.textContent = `${h.time}: ${h.t}`;
+    historyBox.appendChild(d);
+  });
+  // append to reader area bottom (avoid clobbering)
+  // not necessary to attach; we keep using console too
+  console.log('scan history', historyArr);
+}
+
+// UI wiring
+startBtn.addEventListener('click', async ()=>{
+  await listCameras();
+  const id = cameraSelect.value && cameraSelect.value !== 'No cameras' ? cameraSelect.value : undefined;
+  await startCamera(id);
+});
+stopBtn.addEventListener('click', async ()=> await stopCamera());
+scanFileBtn.addEventListener('click', async ()=>{
+  const f = fileInput.files && fileInput.files[0];
+  await scanImageFile(f);
+});
+
+// initial cameras list
+listCameras();
+
+// stop camera on unload
+window.addEventListener('beforeunload', ()=> { if(html5Scanner) html5Scanner.clear().catch(()=>{}); });
+
+// end of script
+</script>
+</body>
+</html>

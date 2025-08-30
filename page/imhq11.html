@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Questionnaire Wizard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from {opacity: 0; transform: translateX(15px);} to {opacity: 1; transform: translateX(0);} }
+    .error { color: red; font-size: 0.9em; margin-top: 4px; }
+  </style>
+</head>
+<body class="bg-light p-4">
+  <div class="container">
+    <div class="card shadow p-4">
+      <h4 class="mb-3">Enclomiphene Questionnaire</h4>
+
+      <!-- Progress Bar -->
+      <div class="progress mb-4">
+        <div class="progress-bar" role="progressbar" style="width: 0%">Step 1</div>
+      </div>
+
+      <form id="questionnaireForm"></form>
+
+      <!-- Navigation -->
+      <div class="d-flex justify-content-between mt-4">
+        <button type="button" class="btn btn-secondary" id="prevBtn">Previous</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+        <button type="submit" class="btn btn-success d-none" id="submitBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+  <script>
+    const questionnaire = /* your JSON schema pasted here */ {
+      "steps": [{ "id": 1, "title": "Basic Information", "questions": [ { "name": "firstName", "label": "First Name", "type": "text", "required": true }, { "name": "lastName", "label": "Last Name", "type": "text", "required": true }, { "name": "dob", "label": "Date of Birth", "type": "date", "required": true } ] }, { "id": 2, "title": "Physical Issues", "questions": [ { "name": "physicalIssues", "label": "Do you have any physical issues that could interfere with sexual activity?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "physicalIssues": "yes" }, "children": [ { "name": "physicalIssuesDetails", "label": "Please provide details", "type": "textarea", "required": true } ] } ] }, { "id": 3, "title": "Hospitalization", "questions": [ { "name": "hospitalized", "label": "Have you been hospitalized in the last year?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "hospitalized": "yes" }, "children": [ { "name": "hospitalizationDetails", "label": "Please provide hospitalization details", "type": "textarea", "required": true } ] } ] }, { "id": 4, "title": "Chronic Conditions", "questions": [ { "name": "conditions", "label": "Select any that apply", "type": "checkbox", "options": ["liver", "kidney", "cancer", "sleepApnea", "bloodClot", "none"], "required": true, "children": [ { "name": "conditionDetails", "label": "Provide details", "type": "textarea", "requiredIf": { "conditions": ["liver", "kidney", "cancer", "sleepApnea", "bloodClot"] } } ] } ] }, { "id": 5, "title": "Symptoms", "questions": [ { "name": "symptoms", "label": "Select any symptoms you experience", "type": "checkbox", "options": ["fatigue", "lowLibido", "depression", "weightGain", "muscleLoss", "none"], "required": true, "children": [ { "name": "symptomDetails", "label": "Provide details", "type": "textarea", "requiredIf": { "symptoms": ["fatigue", "lowLibido", "depression", "weightGain", "muscleLoss"] } } ] } ] }, { "id": 6, "title": "Treatment", "questions": [ { "name": "treatment", "label": "Are you currently under treatment for any condition?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "treatment": "yes" }, "children": [ { "name": "treatmentDetails", "label": "Provide details of treatment", "type": "textarea", "required": true } ] } ] }, { "id": 7, "title": "Hypertension", "questions": [ { "name": "hypertension", "label": "Do you have high blood pressure (hypertension)?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "hypertension": "yes" }, "children": [ { "name": "hypertensionDetails", "label": "Provide details", "type": "textarea", "required": true } ] } ] }, { "id": 8, "title": "Lifestyle", "questions": [ { "name": "smoke", "label": "Do you smoke?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "smoke": "yes" }, "children": [ { "name": "smokeFreq", "label": "How often do you smoke?", "type": "text", "required": true } ] }, { "name": "alcohol", "label": "Do you consume alcohol?", "type": "radio", "options": ["yes", "no"], "required": true, "showIf": { "alcohol": "yes" }, "children": [ { "name": "alcoholFreq", "label": "How often do you drink alcohol?", "type": "text", "required": true } ] } ] }, { "id": 9, "title": "Consent & Review", "questions": [ { "name": "truthConsent", "label": "I confirm the information provided is true", "type": "checkbox", "required": true }, { "name": "idUpload", "label": "Upload ID proof", "type": "file", "required": true } ] } ]
+    };
+
+    let currentStep = 0;
+
+    // Build form dynamically
+    function buildForm() {
+      const $form = $("#questionnaireForm");
+      questionnaire.steps.forEach(step => {
+        const $stepDiv = $(`<div class="wizard-step" data-step="${step.id}"><h5>${step.title}</h5></div>`);
+        step.questions.forEach(q => {
+          const $qWrap = $('<div class="mb-3"></div>');
+          if (q.type !== "checkbox" || !q.options) {
+            $qWrap.append(`<label class="form-label">${q.label}${q.required ? " *" : ""}</label>`);
+          }
+
+          if (q.type === "text" || q.type === "date" || q.type === "file") {
+            $qWrap.append(`<input type="${q.type}" name="${q.name}" class="form-control ${q.required ? "required" : ""}">`);
+          }
+          if (q.type === "textarea") {
+            $qWrap.append(`<textarea name="${q.name}" class="form-control ${q.required ? "required" : ""}"></textarea>`);
+          }
+          if (q.type === "radio" && q.options) {
+            q.options.forEach(opt => {
+              $qWrap.append(`
+                <div class="form-check">
+                  <input class="form-check-input ${q.required ? "required" : ""}" type="radio" name="${q.name}" value="${opt}">
+                  <label class="form-check-label">${opt}</label>
+                </div>
+              `);
+            });
+          }
+          if (q.type === "checkbox" && q.options) {
+            $qWrap.append(`<p>${q.label}${q.required ? " *" : ""}</p>`);
+            q.options.forEach(opt => {
+              $qWrap.append(`
+                <div class="form-check">
+                  <input class="form-check-input ${q.required ? "required" : ""}" type="checkbox" name="${q.name}[]" value="${opt}">
+                  <label class="form-check-label">${opt}</label>
+                </div>
+              `);
+            });
+          }
+
+          // Children (conditional fields)
+          if (q.children) {
+            q.children.forEach(child => {
+              const $childWrap = $(`
+                <div id="${child.name}Wrap" class="mt-3 d-none">
+                  <label class="form-label">${child.label}${child.required ? " *" : ""}</label>
+                  ${child.type === "textarea" ? `<textarea name="${child.name}" class="form-control"></textarea>` : `<input type="${child.type}" name="${child.name}" class="form-control">`}
+                </div>
+              `);
+              $qWrap.append($childWrap);
+            });
+          }
+
+          $stepDiv.append($qWrap);
+        });
+        $form.append($stepDiv);
+      });
+    }
+
+    function showStep(n) {
+      $(".wizard-step").removeClass("active");
+      $(".wizard-step").eq(n).addClass("active");
+      $("#prevBtn").toggle(n > 0);
+
+      const totalSteps = $(".wizard-step").length;
+      const percent = Math.round(((n + 1) / totalSteps) * 100);
+      $(".progress-bar").css("width", percent + "%").text("Step " + (n + 1));
+
+      if (n === totalSteps - 1) {
+        $("#nextBtn").addClass("d-none");
+        $("#submitBtn").removeClass("d-none");
+      } else {
+        $("#nextBtn").removeClass("d-none");
+        $("#submitBtn").addClass("d-none");
+      }
+    }
+
+    $(document).ready(function () {
+      buildForm();
+      showStep(currentStep);
+
+      const $form = $("#questionnaireForm");
+      $form.validate({
+        ignore: ":hidden:not(.conditional)",
+        errorClass: "error"
+      });
+
+      $("#nextBtn").click(function () {
+        if ($form.valid()) {
+          currentStep++;
+          showStep(currentStep);
+        }
+      });
+      $("#prevBtn").click(function () {
+        currentStep--;
+        showStep(currentStep);
+      });
+
+      // Handle conditional logic dynamically
+      $form.on("change", "input, textarea", function () {
+        const name = $(this).attr("name").replace("[]","");
+        const value = $(this).val();
+
+        questionnaire.steps.forEach(step => {
+          step.questions.forEach(q => {
+            if (q.children) {
+              q.children.forEach(child => {
+                let show = false;
+
+                // handle "showIf"
+                if (q.showIf && q.showIf[name] === value) {
+                  show = true;
+                }
+                // handle "requiredIf"
+                if (child.requiredIf && child.requiredIf[name]) {
+                  const requiredValues = child.requiredIf[name];
+                  if ($(`input[name='${name}[]']:checked, input[name='${name}']:checked`).map(function(){return this.value;}).get().some(v => requiredValues.includes(v))) {
+                    show = true;
+                  }
+                }
+
+                const $childWrap = $(`#${child.name}Wrap`);
+                const $childField = $(`[name='${child.name}']`);
+
+                if (show) {
+                  $childWrap.removeClass("d-none");
+                  $childField.addClass("conditional");
+                  $childField.rules("remove");
+                  $childField.rules("add", { required: true, messages: { required: "This field is required" } });
+                } else {
+                  $childWrap.addClass("d-none");
+                  $childField.rules("remove");
+                  $childField.val("");
+                }
+              });
+            }
+          });
+        });
+      });
+
+      // Submit
+      $form.on("submit", function (e) {
+        e.preventDefault();
+        if ($form.valid()) {
+          const data = new FormData($form[0]);
+          console.log(Object.fromEntries(data));
+          alert("Form submitted!");
+          // $.ajax({url:"/api/submit",method:"POST",data:data,processData:false,contentType:false});
+        }
+      });
+    });
+  </script>
+</body>
+</html>

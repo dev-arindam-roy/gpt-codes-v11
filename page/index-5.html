@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🧠 Hacking Login Interface</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: #000;
+      color: #00ffe7;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .scanlines {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, rgba(255, 255, 255, 0.03) 2px, transparent 4px);
+      pointer-events: none;
+      z-index: 2;
+      animation: scan 5s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 100px; }
+    }
+
+    .login-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      background: rgba(0,0,0,0.85);
+      padding: 40px;
+      border: 2px solid #ff4dd2;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #ff4dd2;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .login-container h1 {
+      font-size: 24px;
+      margin-bottom: 30px;
+      color: #ff4dd2;
+      text-shadow: 0 0 5px #ff4dd2;
+      animation: glitch 2s infinite;
+    }
+
+    @keyframes glitch {
+      0%, 100% { text-shadow: 1px 0 red, -1px -1px blue; }
+      50% { text-shadow: -1px 1px red, 1px -1px blue; }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 6px;
+      color: #ffb6ea;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ff4dd2;
+      background: #1a0f1d;
+      color: #ff4dd2;
+      border-radius: 6px;
+      box-shadow: 0 0 10px #ff4dd240;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 20px #ff4dd2;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: transparent;
+      border: 2px solid #ff4dd2;
+      color: #ff4dd2;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 12px #ff4dd2;
+      transition: all 0.3s ease;
+      animation: pulse-pink 2s infinite;
+    }
+
+    button:hover {
+      background: #ff4dd2;
+      color: #000;
+      box-shadow: 0 0 25px #ff4dd2;
+    }
+
+    @keyframes pulse-pink {
+      0% { box-shadow: 0 0 10px #ff4dd2; }
+      50% { box-shadow: 0 0 20px #ff4dd2; }
+      100% { box-shadow: 0 0 10px #ff4dd2; }
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #0f0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .status.visible {
+      opacity: 1;
+    }
+
+    .mute-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 4;
+      background: #111;
+      border: 1px solid #ff4dd2;
+      color: #ff4dd2;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #ff4dd2;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="scanlines"></div>
+
+  <button class="mute-toggle" id="muteToggle">🔊 Sound On</button>
+
+  <div class="login-container">
+    <h1>🔐 SYSTEM ACCESS</h1>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">👤 Username</label>
+        <input type="text" id="username" required />
+      </div>
+      <div class="form-group">
+        <label for="password">🔒 Password</label>
+        <input type="password" id="password" required />
+      </div>
+      <button type="submit">LOGIN</button>
+      <div class="status" id="statusMsg"></div>
+    </form>
+  </div>
+
+  <!-- Sound Effects -->
+  <audio id="typeSound" src="type2.wav"></audio>
+  <audio id="accessGrantedSound" src="type3.wav"></audio>
+  <audio id="hoverSound" src="type4.wav"></audio>
+  <audio id="errorSound" src="type2.wav"></audio>
+
+  <script>
+    // MATRIX ANIMATION
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    let chars = "01";
+    chars = chars.split("");
+    let fontSize = 14;
+    let columns = canvas.width / fontSize;
+    let drops = Array.from({length: columns}, () => 1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f0";
+      ctx.font = fontSize + "px monospace";
+      drops.forEach((y, i) => {
+        const text = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text, i * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      });
+    }
+    setInterval(drawMatrix, 33);
+
+    // ELEMENTS
+    const form = document.getElementById('loginForm');
+    const statusMsg = document.getElementById('statusMsg');
+    const typeSound = document.getElementById('typeSound');
+    const grantedSound = document.getElementById('accessGrantedSound');
+    const hoverSound = document.getElementById('hoverSound');
+    const errorSound = document.getElementById('errorSound');
+    const loginBtn = document.querySelector('button[type=submit]');
+    const inputs = document.querySelectorAll('input');
+    const muteToggle = document.getElementById('muteToggle');
+
+    let muted = false;
+
+    // MUTE TOGGLE
+    muteToggle.addEventListener('click', () => {
+      muted = !muted;
+      muteToggle.textContent = muted ? "🔇 Sound Off" : "🔊 Sound On";
+    });
+
+    // HOVER SOUND
+    loginBtn.addEventListener('mouseenter', () => {
+      if (!muted) {
+        hoverSound.currentTime = 0;
+        hoverSound.play();
+      }
+    });
+
+    // TYPING SOUND ON INPUT
+    inputs.forEach(input => {
+      input.addEventListener('keydown', () => {
+        if (!muted) {
+          typeSound.currentTime = 0;
+          typeSound.play();
+        }
+      });
+    });
+
+    // SPEAK FUNCTION
+    function speak(text) {
+      if (muted) return;
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.pitch = 1;
+      msg.rate = 1;
+      msg.volume = 1;
+      msg.voice = speechSynthesis.getVoices().find(voice => voice.lang.includes('en')) || null;
+      speechSynthesis.speak(msg);
+    }
+
+    // LOGIN SUBMIT
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      statusMsg.textContent = "🔄 Processing...";
+      statusMsg.classList.add('visible');
+
+      setTimeout(() => {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        if (username && password) {
+          statusMsg.textContent = "✅ Access Granted. Welcome Agent.";
+          if (!muted) grantedSound.play();
+          speak("Access granted. Welcome agent.");
+        } else {
+          statusMsg.textContent = "❌ Access Denied. Missing credentials.";
+          if (!muted) errorSound.play();
+          speak("Access denied. Please try again.");
+        }
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

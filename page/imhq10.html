@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Enclomiphene Questionnaire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; }
+    .error { color: red; font-size: 0.9em; }
+  </style>
+</head>
+<body class="p-4">
+  <div class="container">
+    <form id="questionnaireForm">
+      <div id="wizardContainer"></div>
+      <div class="d-flex justify-content-between mt-4">
+        <button type="button" class="btn btn-secondary" id="prevBtn">Previous</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+        <button type="submit" class="btn btn-success d-none" id="submitBtn">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+  <script>
+    // JSON Schema (shortened a bit for demo)
+    const questionnaire = {
+      "steps": [
+        {
+          "id": 1,
+          "title": "Basic Information",
+          "questions": [
+            { "name": "firstName", "label": "First Name", "type": "text", "required": true },
+            { "name": "lastName", "label": "Last Name", "type": "text", "required": true },
+            { "name": "dob", "label": "Date of Birth", "type": "date", "required": true }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Physical Issues",
+          "questions": [
+            {
+              "name": "physicalIssues",
+              "label": "Any physical issues interfering with sexual activity?",
+              "type": "radio",
+              "options": ["yes", "no"],
+              "required": true,
+              "showIf": { "physicalIssues": "yes" },
+              "children": [
+                {
+                  "name": "physicalIssuesDetails",
+                  "label": "Please provide details",
+                  "type": "textarea",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Chronic Conditions",
+          "questions": [
+            {
+              "name": "conditions",
+              "label": "Select any chronic conditions",
+              "type": "checkbox",
+              "options": ["liver", "kidney", "cancer", "sleepApnea", "bloodClot", "none"],
+              "required": true,
+              "children": [
+                {
+                  "name": "conditionDetails",
+                  "label": "Provide details",
+                  "type": "textarea",
+                  "requiredIf": {
+                    "conditions": ["liver", "kidney", "cancer", "sleepApnea", "bloodClot"]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // Render form from JSON
+    function renderWizard() {
+      let html = "";
+      questionnaire.steps.forEach((step, index) => {
+        html += `<div class="wizard-step ${index === 0 ? "active" : ""}" data-step="${step.id}">
+                   <h5>${step.title}</h5>`;
+        step.questions.forEach(q => {
+          if (q.type === "text" || q.type === "date") {
+            html += `<div class="mb-3">
+                       <label class="form-label">${q.label}</label>
+                       <input type="${q.type}" name="${q.name}" class="form-control ${q.required ? 'required' : ''}">
+                     </div>`;
+          }
+          if (q.type === "radio") {
+            html += `<div class="mb-3">
+                       <label class="form-label">${q.label}</label><br>`;
+            q.options.forEach(opt => {
+              html += `<div class="form-check form-check-inline">
+                         <input type="radio" name="${q.name}" value="${opt}" class="form-check-input ${q.required ? 'required' : ''}">
+                         <label class="form-check-label">${opt}</label>
+                       </div>`;
+            });
+            html += `</div>`;
+            if (q.children) {
+              q.children.forEach(c => {
+                html += `<div class="mb-3 d-none" id="wrap_${c.name}">
+                           <label class="form-label">${c.label}</label>
+                           <textarea name="${c.name}" class="form-control"></textarea>
+                         </div>`;
+              });
+            }
+          }
+          if (q.type === "checkbox") {
+            html += `<div class="mb-3">
+                       <label class="form-label">${q.label}</label><br>`;
+            q.options.forEach(opt => {
+              html += `<div class="form-check form-check-inline">
+                         <input type="checkbox" name="${q.name}[]" value="${opt}" class="form-check-input ${q.required ? 'required' : ''}">
+                         <label class="form-check-label">${opt}</label>
+                       </div>`;
+            });
+            html += `</div>`;
+            if (q.children) {
+              q.children.forEach(c => {
+                html += `<div class="mb-3 d-none" id="wrap_${c.name}">
+                           <label class="form-label">${c.label}</label>
+                           <textarea name="${c.name}" class="form-control"></textarea>
+                         </div>`;
+              });
+            }
+          }
+        });
+        html += `</div>`;
+      });
+      $("#wizardContainer").html(html);
+    }
+
+    // Wizard navigation
+    let currentStep = 0;
+    function showStep(n) {
+      $(".wizard-step").removeClass("active");
+      $(".wizard-step").eq(n).addClass("active");
+      $("#prevBtn").toggle(n > 0);
+      if (n === $(".wizard-step").length - 1) {
+        $("#nextBtn").addClass("d-none");
+        $("#submitBtn").removeClass("d-none");
+      } else {
+        $("#nextBtn").removeClass("d-none");
+        $("#submitBtn").addClass("d-none");
+      }
+    }
+
+    $(document).ready(function () {
+      renderWizard();
+
+      const form = $("#questionnaireForm");
+
+      // jQuery Validate init
+      form.validate({
+        ignore: ":hidden:not(.conditional)",
+        errorClass: "error"
+      });
+
+      // Next/Prev
+      $("#nextBtn").click(function () {
+        if (form.valid()) {
+          currentStep++;
+          showStep(currentStep);
+        }
+      });
+      $("#prevBtn").click(function () {
+        currentStep--;
+        showStep(currentStep);
+      });
+
+      // Conditional logic (example for Step 2 and Step 3)
+      $(document).on("change", "input[name='physicalIssues']", function () {
+        if ($(this).val() === "yes") {
+          $("#wrap_physicalIssuesDetails").removeClass("d-none");
+          $("textarea[name='physicalIssuesDetails']").addClass("conditional").rules("add", { required: true });
+        } else {
+          $("#wrap_physicalIssuesDetails").addClass("d-none");
+          $("textarea[name='physicalIssuesDetails']").rules("remove").val("");
+        }
+      });
+
+      $(document).on("change", "input[name='conditions[]']", function () {
+        let vals = $("input[name='conditions[]']:checked").map(function () { return this.value; }).get();
+        if (vals.length > 0 && !vals.includes("none")) {
+          $("#wrap_conditionDetails").removeClass("d-none");
+          $("textarea[name='conditionDetails']").addClass("conditional").rules("add", { required: true });
+        } else {
+          $("#wrap_conditionDetails").addClass("d-none");
+          $("textarea[name='conditionDetails']").rules("remove").val("");
+        }
+      });
+
+      form.on("submit", function (e) {
+        e.preventDefault();
+        if (form.valid()) {
+          alert("Form submitted!");
+          // $.ajax(...) here
+        }
+      });
+    });
+  </script>
+</body>
+</html>

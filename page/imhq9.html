@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Enclomiphene Questionnaire</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+
+    <!-- jQuery Validate -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+
+        .wizard-step {
+            display: none;
+        }
+
+        .wizard-step.active {
+            display: block;
+            animation: fadeIn .3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label.error {
+            color: red;
+            font-size: 0.9em;
+            margin-top: 2px;
+            display: block;
+        }
+
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .step {
+            flex: 1;
+        }
+
+        .step .icon {
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            margin: auto;
+            font-size: 18px;
+        }
+
+        .step.active .icon {
+            background: #0d6efd;
+            color: #fff;
+        }
+
+        .step.completed .icon {
+            background-color: green;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .step.completed::after {
+            content: "✓";
+            margin-left: 5px;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-5">
+        <h3 class="text-center fw-bold">Testosterone Spray Intake Form</h3>
+        <p class="text-center text-muted">Please complete all sections to help us provide you with the best care</p>
+        <!-- Stepper -->
+        <div class="stepper mb-3">
+            <div class="step active">
+                <div class="icon"><i class="bi bi-clipboard-heart"></i></div><small>Basic Health</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-heart"></i></div><small>History</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-heart-pulse"></i></div><small>Symptoms</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-activity"></i></div><small>Lifestyle</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-person"></i></div><small>Personal</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-card-text"></i></div><small>Identity</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-file-earmark-text"></i></div><small>Consent</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-file-earmark-text"></i></div><small>Consent</small>
+            </div>
+            <div class="step">
+                <div class="icon"><i class="bi bi-file-earmark-text"></i></div><small>Consent</small>
+            </div>
+        </div>
+        <!-- Progress -->
+        <div class="progress mb-4" style="height:20px;">
+            <div id="progressBar" class="progress-bar" style="width:0%">Step 1 of 9</div>
+        </div>
+        <div class="card shadow">
+            <div class="card-body">
+                <h3 class="mb-3">Enclomiphene Questionnaire</h3>
+
+
+                <form id="encloForm" enctype="multipart/form-data">
+                    <!-- Step 1 -->
+                    <div class="wizard-step active" data-step="1">
+                        <h5>Demographics</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First name *</label>
+                                <input type="text" name="firstName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last name *</label>
+                                <input type="text" name="lastName" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth *</label>
+                                <input type="date" name="dob" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Sex at birth *</label>
+                                <select name="sexAtBirth" class="form-select" required>
+                                    <option value="">Select...</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Intersex</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Height (cm)</label>
+                                <input type="number" name="height" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Weight (kg)</label>
+                                <input type="number" name="weight" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="wizard-step" data-step="2">
+                        <h5>Physical & Hospitalization</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Physical exam in past 5 years *</label>
+                            <select id="recentPhysical" name="recentPhysical" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes_noIssues">Yes — no problems</option>
+                                <option value="yes_issues">Yes — problems found</option>
+                            </select>
+                        </div>
+                        <div id="physicalIssuesWrap" class="mb-3 d-none">
+                            <label class="form-label">Describe issues *</label>
+                            <textarea name="physicalIssues" class="form-control conditional"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Hospitalizations in last year *</label>
+                            <select id="hospitalized" name="hospitalized" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="hospitalWrap" class="mb-3 d-none">
+                            <label class="form-label">Details *</label>
+                            <textarea name="hospitalDetails" class="form-control conditional"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="wizard-step" data-step="3">
+                        <h5>Chronic Conditions</h5>
+                        <p>Select any that apply:</p>
+
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="liver"><label class="form-check-label">Liver disease</label>
+                        </div>
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="kidney"><label class="form-check-label">Kidney
+                                disease</label></div>
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="cancer"><label class="form-check-label">Cancer</label></div>
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="sleepApnea"><label class="form-check-label">Sleep
+                                apnea</label></div>
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="bloodClot"><label class="form-check-label">Blood clot
+                                history</label></div>
+                        <div class="form-check"><input class="form-check-input condCheck" type="checkbox"
+                                name="conditions[]" value="none"><label class="form-check-label">None of these</label>
+                        </div>
+                        <div id="conditionDetailsWrap" class="mt-3 d-none">
+                            <label class="form-label">Provide details *</label>
+                            <textarea name="conditionDetails" class="form-control conditional"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="wizard-step" data-step="4">
+                        <h5>Symptoms</h5>
+                        <p>Check any symptoms you experience:</p>
+                        <div class="form-check"><input class="form-check-input symCheck" type="checkbox"
+                                name="symptoms[]" value="libido"><label class="form-check-label">Low libido</label>
+                        </div>
+                        <div class="form-check"><input class="form-check-input symCheck" type="checkbox"
+                                name="symptoms[]" value="fatigue"><label class="form-check-label">Fatigue</label></div>
+                        <div class="form-check"><input class="form-check-input symCheck" type="checkbox"
+                                name="symptoms[]" value="mood"><label class="form-check-label">Mood changes</label>
+                        </div>
+                        <div class="form-check"><input class="form-check-input symCheck" type="checkbox"
+                                name="symptoms[]" value="erection"><label class="form-check-label">Erectile
+                                dysfunction</label></div>
+                        <div id="symptomDetailsWrap" class="mt-3 d-none">
+                            <label class="form-label">How long have you experienced these? *</label>
+                            <textarea name="symptomDetails" class="form-control conditional"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="wizard-step" data-step="5">
+                        <h5>Past Testosterone Treatment</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Ever treated for low testosterone? *</label>
+                            <select id="pastTreatment" name="pastTreatment" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="treatmentWrap" class="d-none">
+                            <label class="form-label">Treatment details *</label>
+                            <textarea name="treatmentDetails" class="form-control conditional"></textarea>
+                            <label class="form-label mt-2">Any complications? *</label>
+                            <select id="treatmentComplications" name="treatmentComplications"
+                                class="form-select conditional">
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="complicationDetailsWrap" class="mt-3 d-none">
+                            <label class="form-label">Complication details *</label>
+                            <textarea name="complicationDetails" class="form-control conditional"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="wizard-step" data-step="6">
+                        <h5>Risk Factors</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Do you have high blood pressure? *</label>
+                            <select id="hypertension" name="hypertension" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="bpWrap" class="mb-3 d-none">
+                            <label class="form-label">Is it controlled? *</label>
+                            <select id="bpControlled" name="bpControlled" class="form-select conditional">
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                            <div id="avgBpWrap" class="mt-2 d-none">
+                                <label class="form-label">Average BP</label>
+                                <input type="text" name="avgBP" class="form-control conditional">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Do you smoke? *</label>
+                            <select id="smoke" name="smoke" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="smokeWrap" class="mb-3 d-none">
+                            <label class="form-label">How often?</label>
+                            <input type="text" name="smokeFreq" class="form-control conditional">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Do you drink alcohol? *</label>
+                            <select id="alcohol" name="alcohol" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div id="alcoholWrap" class="mb-3 d-none">
+                            <label class="form-label">How much/often?</label>
+                            <input type="text" name="alcoholFreq" class="form-control conditional">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Do you exercise regularly? *</label>
+                            <select name="exercise" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Step 7 -->
+                    <div class="wizard-step" data-step="7">
+                        <h5>Other Notes</h5>
+                        <textarea name="otherNotes" class="form-control"
+                            placeholder="Any other information or questions for the doctor"></textarea>
+                    </div>
+
+                    <!-- Step 8 -->
+                    <div class="wizard-step" data-step="8">
+                        <h5>Consents & Identity</h5>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="truthConsent" required>
+                            <label class="form-check-label">I confirm the above information is true</label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload ID</label>
+                            <input type="file" name="idUpload" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Do you consent to enclomiphene treatment? *</label>
+                            <select name="treatmentConsent" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Step 9 Review -->
+                    <div class="wizard-step" data-step="9">
+                        <h5>Review</h5>
+                        <div id="reviewGrid" class="row g-3"></div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-secondary" id="prevBtn" disabled>Previous</button>
+                        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+                        <button type="submit" class="btn btn-success d-none" id="submitBtn">Finish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(function () {
+            let currentStep = 1, totalSteps = 9;
+            const form = $("#encloForm");
+
+            form.validate({
+                ignore: ":hidden:not(.conditional)",
+                errorClass: "error",
+                rules: {
+                    "conditions[]": {
+                        required: true
+                    }
+                },
+                messages: {
+                    "conditions[]": {
+                        required: "Please select at least one chronic condition."
+                    }
+                }
+            });
+
+            /*
+            function showStep(step) {
+                $(".wizard-step").removeClass("active");
+                $(`.wizard-step[data-step=${step}]`).addClass("active");
+                $(".step").removeClass("active").eq(step - 1).addClass("active");
+                let pct = Math.round((step / totalSteps) * 100);
+                $("#progressBar").css("width", pct + "%").text(`Step ${step} of ${totalSteps}`);
+                $("#prevBtn").prop("disabled", step === 1);
+                $("#nextBtn").toggle(step < totalSteps);
+                $("#submitBtn").toggle(step === totalSteps);
+            }
+            */
+
+            function showStep(step) {
+                $(".wizard-step").removeClass("active");
+                $(`.wizard-step[data-step=${step}]`).addClass("active");
+
+                // Mark completed steps
+                $(".step").removeClass("active");
+                $(".step").each(function (index) {
+                    if (index < step - 1) {
+                        $(this).addClass("completed"); // Mark as completed
+                    } else {
+                        $(this).removeClass("completed"); // Remove completed if going backwards
+                    }
+                });
+
+                $(".step").eq(step - 1).addClass("active");
+
+                let pct = Math.round((step / totalSteps) * 100);
+                $("#progressBar").css("width", pct + "%").text(`Step ${step} of ${totalSteps}`);
+
+                $("#prevBtn").prop("disabled", step === 1);
+                $("#nextBtn").toggle(step < totalSteps);
+                $("#submitBtn").toggle(step === totalSteps);
+            }
+
+            $("#nextBtn").on("click", function () {
+                if (!form.valid()) return;
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    if (currentStep === 9) { buildReview(); }
+                    showStep(currentStep);
+                }
+            });
+            $("#prevBtn").on("click", function () {
+                if (currentStep > 1) { currentStep--; showStep(currentStep); }
+            });
+
+            // Conditional toggles
+            $("#recentPhysical").on("change", function () {
+                if (this.value === "yes_issues") {
+                    $("#physicalIssuesWrap").removeClass("d-none");
+                    $("textarea[name='physicalIssues']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#physicalIssuesWrap").addClass("d-none");
+                    $("textarea[name='physicalIssues']").rules("remove", "required").val("");
+                }
+            });
+            $("#hospitalized").on("change", function () {
+                if (this.value === "yes") {
+                    $("#hospitalWrap").removeClass("d-none");
+                    $("textarea[name='hospitalDetails']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#hospitalWrap").addClass("d-none");
+                    $("textarea[name='hospitalDetails']").rules("remove", "required").val("");
+                }
+            });
+            /*
+            $(".condCheck").on("change", function () {
+                if ($(".condCheck:checked").length > 0) {
+                    let checkedValues = $(".condCheck:checked").map(function() {
+                        return $(this).val();
+                    }).get();
+                    if (! checkedValues.includes("none")) {
+                        $("#conditionDetailsWrap").removeClass("d-none");
+                        $("textarea[name='conditionDetails']").addClass("conditional").rules("add", { required: true });
+                    } else {
+                        $("#conditionDetailsWrap").addClass("d-none");
+                        $("textarea[name='conditionDetails']").rules("remove", "required").val("");
+                    }
+                } else {
+                    $("#conditionDetailsWrap").addClass("d-none");
+                    $("textarea[name='conditionDetails']").rules("remove", "required").val("");
+                }
+            });
+            */
+            $(".condCheck").on("change", function () {
+                let checkedValues = $(".condCheck:checked").map(function () {
+                    return $(this).val();
+                }).get();
+
+                // If "none" selected, uncheck all others
+                if (checkedValues.includes("none")) {
+                    $(".condCheck").not("[value='none']").prop("checked", false);
+                    checkedValues = ["none"];
+                }
+
+                if (checkedValues.length > 0 && !checkedValues.includes("none")) {
+                    $("#conditionDetailsWrap").removeClass("d-none");
+                    let $details = $("textarea[name='conditionDetails']");
+                    $details.addClass("conditional");
+                    $details.rules("remove");
+                    $details.rules("add", {
+                        required: true,
+                        messages: { required: "Please provide details" }
+                    });
+                    $details.valid();
+
+                } else {
+                    $("#conditionDetailsWrap").addClass("d-none");
+
+                    let $details = $("textarea[name='conditionDetails']");
+                    $details.rules("remove");
+                    $details.val("");
+                    $details.valid();
+                }
+            });
+
+
+            $(".symCheck").on("change", function () {
+                if ($(".symCheck:checked").length > 0) {
+                    $("#symptomDetailsWrap").removeClass("d-none");
+                    $("textarea[name='symptomDetails']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#symptomDetailsWrap").addClass("d-none");
+                    $("textarea[name='symptomDetails']").rules("remove", "required").val("");
+                }
+            });
+            $("#pastTreatment").on("change", function () {
+                if (this.value === "yes") {
+                    $("#treatmentWrap").removeClass("d-none");
+                    $("textarea[name='treatmentDetails'], #treatmentComplications").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#treatmentWrap").addClass("d-none");
+                    $("textarea[name='treatmentDetails'], #treatmentComplications").rules("remove", "required").val("");
+                    $("#complicationDetailsWrap").addClass("d-none");
+                }
+            });
+            $("#treatmentComplications").on("change", function () {
+                if (this.value === "yes") {
+                    $("#complicationDetailsWrap").removeClass("d-none");
+                    $("textarea[name='complicationDetails']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#complicationDetailsWrap").addClass("d-none");
+                    $("textarea[name='complicationDetails']").rules("remove", "required").val("");
+                }
+            });
+            $("#hypertension").on("change", function () {
+                if (this.value === "yes") {
+                    $("#bpWrap").removeClass("d-none");
+                    $("#bpControlled").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#bpWrap").addClass("d-none");
+                    $("#bpControlled").rules("remove", "required").val("");
+                    $("#avgBpWrap").addClass("d-none");
+                }
+            });
+            $("#bpControlled").on("change", function () {
+                if (this.value === "yes") {
+                    $("#avgBpWrap").removeClass("d-none");
+                    $("input[name='avgBP']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#avgBpWrap").addClass("d-none");
+                    $("input[name='avgBP']").rules("remove", "required").val("");
+                }
+            });
+            $("#smoke").on("change", function () {
+                if (this.value === "yes") {
+                    $("#smokeWrap").removeClass("d-none");
+                    $("input[name='smokeFreq']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#smokeWrap").addClass("d-none");
+                    $("input[name='smokeFreq']").rules("remove", "required").val("");
+                }
+            });
+
+            $("#alcohol").on("change", function () {
+                if (this.value === "yes") {
+                    $("#alcoholWrap").removeClass("d-none");
+                    $("input[name='alcoholFreq']").addClass("conditional").rules("add", { required: true });
+                } else {
+                    $("#alcoholWrap").addClass("d-none");
+                    $("input[name='alcoholFreq']").rules("remove", "required").val("");
+                }
+            });
+
+            // Build review step
+            function buildReview() {
+                let grid = $("#reviewGrid").empty();
+                let data = form.serializeArray();
+                data.forEach(function (f) {
+                    if (f.value && f.name !== "truthConsent" && f.name !== "idUpload") {
+                        grid.append(`<div class="col-md-6">
+          <div class="border rounded p-2 bg-light">
+            <strong>${f.name}:</strong> ${f.value}
+          </div>
+        </div>`);
+                    }
+                });
+            }
+
+            // Submit via AJAX
+            form.on("submit", function (e) {
+                e.preventDefault();
+                if (!form.valid()) return;
+
+                let fd = new FormData(this);
+                $.ajax({
+                    url: "https://example.com/api/enclomiphene", // replace with your real endpoint
+                    type: "POST",
+                    data: fd,
+                    processData: false,
+                    contentType: false,
+                    success: function () {
+                        alert("Form submitted successfully!");
+                        form[0].reset();
+                        currentStep = 1;
+                        showStep(currentStep);
+                    },
+                    error: function () {
+                        alert("Submission failed, please try again.");
+                    }
+                });
+            });
+
+            showStep(currentStep);
+        });
+    </script>
+</body>
+
+</html>

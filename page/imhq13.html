@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testosterone Spray Intake Form</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .step {
+      flex: 1;
+    }
+    .step .icon {
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 50%;
+      background: #e9ecef;
+      margin: auto;
+      font-size: 18px;
+    }
+    .step.active .icon {
+      background: #0d6efd;
+      color: #fff;
+    }
+    .form-step {
+      display: none;
+    }
+    .form-step.active {
+      display: block;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="container my-5">
+  <h3 class="text-center fw-bold">Testosterone Spray Intake Form</h3>
+  <p class="text-center text-muted">Please complete all sections to help us provide you with the best care</p>
+
+  <!-- Stepper -->
+  <div class="stepper mb-3">
+    <div class="step active"><div class="icon"><i class="bi bi-clipboard-heart"></i></div><small>Basic Health</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-heart"></i></div><small>History</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-heart-pulse"></i></div><small>Symptoms</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-activity"></i></div><small>Lifestyle</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-person"></i></div><small>Personal</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-card-text"></i></div><small>Identity</small></div>
+    <div class="step"><div class="icon"><i class="bi bi-file-earmark-text"></i></div><small>Consent</small></div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress mb-4">
+    <div class="progress-bar" role="progressbar" style="width: 14%" id="progressBar"></div>
+  </div>
+
+  <form id="intakeForm">
+    <!-- Step 1 -->
+    <div class="form-step active">
+      <h5>Basic Health Information</h5>
+      <div class="mb-3">
+        <label class="form-label">What was your sex assigned at birth? *</label><br>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="sex" value="Male" required>
+          <label class="form-check-label">Male</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="sex" value="Female" required>
+          <label class="form-check-label">Female</label>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Height *</label>
+          <input type="text" class="form-control" name="height" placeholder="e.g., 5'10&quot;" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Weight *</label>
+          <input type="number" class="form-control" name="weight" placeholder="e.g., 180" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Current Medical Conditions</label>
+        <textarea class="form-control" name="conditions" rows="2"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Medications</label>
+        <textarea class="form-control" name="medications" rows="2"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Allergies</label>
+        <textarea class="form-control" name="allergies" rows="2"></textarea>
+      </div>
+      <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary next-step">Next</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="form-step">
+      <h5>Health History</h5>
+      <div class="mb-3">
+        <label class="form-label">Do you have a family history of heart disease?</label>
+        <select class="form-select" name="familyHistory" required>
+          <option value="">Select...</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <!-- Conditional field -->
+      <div class="mb-3 d-none" id="heartConditionQuestion">
+        <label class="form-label">Please provide details</label>
+        <textarea class="form-control" name="heartDetails" rows="2"></textarea>
+      </div>
+      <div class="d-flex justify-content-between">
+        <button type="button" class="btn btn-secondary prev-step">Previous</button>
+        <button type="button" class="btn btn-primary next-step">Next</button>
+      </div>
+    </div>
+
+    <!-- More steps go here -->
+  </form>
+</div>
+
+<!-- jQuery + Bootstrap Bundle -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- jQuery Validation -->
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+<script>
+$(document).ready(function () {
+  let currentStep = 0;
+  const steps = $(".form-step");
+  const progressBar = $("#progressBar");
+
+  function updateStep(index) {
+    steps.removeClass("active").eq(index).addClass("active");
+    $(".step").removeClass("active").eq(index).addClass("active");
+    let progress = ((index + 1) / steps.length) * 100;
+    progressBar.css("width", progress + "%");
+  }
+
+  $(".next-step").click(function () {
+    if ($("#intakeForm").valid()) {
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        updateStep(currentStep);
+      }
+    }
+  });
+
+  $(".prev-step").click(function () {
+    if (currentStep > 0) {
+      currentStep--;
+      updateStep(currentStep);
+    }
+  });
+
+  // jQuery validator
+  $("#intakeForm").validate();
+
+  // Conditional rendering example
+  $("select[name='familyHistory']").change(function () {
+    if ($(this).val() === "Yes") {
+      $("#heartConditionQuestion").removeClass("d-none").slideDown();
+    } else {
+      $("#heartConditionQuestion").slideUp();
+    }
+  });
+});
+</script>
+</body>
+</html>

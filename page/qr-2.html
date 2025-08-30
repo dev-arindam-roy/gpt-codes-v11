@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced QR Code Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    header {
+        background: #4a90e2;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.5rem;
+        width: 100%;
+    }
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 20px;
+        gap: 20px;
+        max-width: 1200px;
+        width: 100%;
+    }
+    .control-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        flex: 1 1 320px;
+    }
+    .control-panel h3 {
+        margin-bottom: 10px;
+    }
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+    input, select, button {
+        width: 100%;
+        margin-top: 5px;
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+    }
+    button {
+        cursor: pointer;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #357ab8;
+    }
+    .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .tabs button {
+        flex: 1;
+        background: #ddd;
+        color: #333;
+        border: none;
+        padding: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .tabs button.active {
+        background: #4a90e2;
+        color: white;
+    }
+    .preview {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        flex: 1 1 320px;
+        text-align: center;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    #qrCode canvas {
+        transition: transform 0.3s;
+    }
+    #qrCode canvas:hover {
+        transform: scale(1.05);
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.95);}
+        to {opacity: 1; transform: scale(1);}
+    }
+</style>
+</head>
+<body>
+
+<header>✨ Advanced QR Code Generator</header>
+
+<div class="container">
+    <div class="control-panel">
+        <h3>QR Code Settings</h3>
+        
+        <div class="tabs">
+            <button class="active" data-type="url">URL</button>
+            <button data-type="text">Text</button>
+            <button data-type="email">Email</button>
+            <button data-type="wifi">Wi-Fi</button>
+            <button data-type="vcard">vCard</button>
+        </div>
+
+        <label>Data</label>
+        <input type="text" id="qrData" placeholder="Enter your data">
+
+        <label>Foreground Color 1</label>
+        <input type="color" id="fgColor1" value="#000000">
+
+        <label>Foreground Color 2 (for gradient)</label>
+        <input type="color" id="fgColor2" value="#4a90e2">
+
+        <label>Background Color</label>
+        <input type="color" id="bgColor" value="#ffffff">
+
+        <label>Size (px)</label>
+        <input type="range" id="qrSize" min="150" max="500" value="250">
+
+        <label>Dot Shape</label>
+        <select id="dotShape">
+            <option value="square">Square</option>
+            <option value="dots">Dots</option>
+            <option value="rounded">Rounded</option>
+            <option value="classy">Classy</option>
+            <option value="classy-rounded">Classy Rounded</option>
+            <option value="extra-rounded">Extra Rounded</option>
+        </select>
+
+        <label>Corner Shape</label>
+        <select id="cornerShape">
+            <option value="square">Square</option>
+            <option value="dot">Dot</option>
+            <option value="extra-rounded">Extra Rounded</option>
+        </select>
+
+        <label>Logo Image</label>
+        <input type="file" id="logoFile" accept="image/*">
+
+        <button id="downloadPNG">Download PNG</button>
+        <button id="downloadSVG">Download SVG</button>
+        <button id="saveConfig">Save Settings</button>
+        <input type="file" id="loadConfig" accept=".json">
+    </div>
+
+    <div class="preview">
+        <h3>QR Code Preview</h3>
+        <div id="qrCode"></div>
+    </div>
+</div>
+
+<script>
+let currentType = "url";
+
+let qrCode = new QRCodeStyling({
+    width: 250,
+    height: 250,
+    data: "https://example.com",
+    dotsOptions: {
+        color: "#000000",
+        type: "square",
+        gradient: {
+            type: "linear",
+            rotation: 0,
+            colorStops: [
+                { offset: 0, color: "#000000" },
+                { offset: 1, color: "#4a90e2" }
+            ]
+        }
+    },
+    backgroundOptions: { color: "#ffffff" },
+    cornersSquareOptions: { type: "square", color: "#000000" }
+});
+
+qrCode.append(document.getElementById("qrCode"));
+
+// Update QR
+function updateQR() {
+    let fg1 = document.getElementById("fgColor1").value;
+    let fg2 = document.getElementById("fgColor2").value;
+    let bg = document.getElementById("bgColor").value;
+    let size = parseInt(document.getElementById("qrSize").value);
+    let dotShape = document.getElementById("dotShape").value;
+    let cornerShape = document.getElementById("cornerShape").value;
+    let data = formatData(currentType, document.getElementById("qrData").value);
+
+    qrCode.update({
+        width: size,
+        height: size,
+        data: data,
+        dotsOptions: {
+            type: dotShape,
+            gradient: {
+                type: "linear",
+                rotation: 0,
+                colorStops: [
+                    { offset: 0, color: fg1 },
+                    { offset: 1, color: fg2 }
+                ]
+            }
+        },
+        backgroundOptions: { color: bg },
+        cornersSquareOptions: { type: cornerShape, color: fg1 }
+    });
+}
+
+// Format Data for QR Type
+function formatData(type, value) {
+    switch(type) {
+        case "url": return value || "https://example.com";
+        case "email": return `mailto:${value}`;
+        case "wifi": return `WIFI:S:${value};T:WPA;P:password;;`;
+        case "vcard": return `BEGIN:VCARD\nVERSION:3.0\nFN:${value}\nEND:VCARD`;
+        default: return value || "QR Code";
+    }
+}
+
+// Event Listeners
+document.querySelectorAll("#fgColor1, #fgColor2, #bgColor, #qrSize, #dotShape, #cornerShape, #qrData")
+.forEach(el => el.addEventListener("input", updateQR));
+
+document.querySelectorAll(".tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentType = btn.dataset.type;
+        updateQR();
+    });
+});
+
+// Logo Upload
+document.getElementById("logoFile").addEventListener("change", e => {
+    let file = e.target.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = () => {
+        qrCode.update({ image: reader.result });
+    };
+    reader.readAsDataURL(file);
+});
+
+// Download
+document.getElementById("downloadPNG").addEventListener("click", () => {
+    qrCode.download({ name: "qr-code", extension: "png" });
+});
+document.getElementById("downloadSVG").addEventListener("click", () => {
+    qrCode.download({ name: "qr-code", extension: "svg" });
+});
+
+// Save Config
+document.getElementById("saveConfig").addEventListener("click", () => {
+    let config = {
+        type: currentType,
+        data: document.getElementById("qrData").value,
+        fg1: document.getElementById("fgColor1").value,
+        fg2: document.getElementById("fgColor2").value,
+        bg: document.getElementById("bgColor").value,
+        size: document.getElementById("qrSize").value,
+        dotShape: document.getElementById("dotShape").value,
+        cornerShape: document.getElementById("cornerShape").value
+    };
+    let blob = new Blob([JSON.stringify(config)], { type: "application/json" });
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "qr-settings.json";
+    link.click();
+});
+
+// Load Config
+document.getElementById("loadConfig").addEventListener("change", e => {
+    let file = e.target.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = () => {
+        let cfg = JSON.parse(reader.result);
+        document.getElementById("qrData").value = cfg.data;
+        document.getElementById("fgColor1").value = cfg.fg1;
+        document.getElementById("fgColor2").value = cfg.fg2;
+        document.getElementById("bgColor").value = cfg.bg;
+        document.getElementById("qrSize").value = cfg.size;
+        document.getElementById("dotShape").value = cfg.dotShape;
+        document.getElementById("cornerShape").value = cfg.cornerShape;
+        currentType = cfg.type;
+        document.querySelectorAll(".tabs button").forEach(b => {
+            b.classList.toggle("active", b.dataset.type === cfg.type);
+        });
+        updateQR();
+    };
+    reader.readAsText(file);
+});
+
+// Initial QR
+updateQR();
+</script>
+
+</body>
+</html>
